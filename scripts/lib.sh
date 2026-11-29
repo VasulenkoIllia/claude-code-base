@@ -26,6 +26,8 @@
 #   tools/claude-metrics.py      -> BIN_DIR/claude-metrics
 #   tools/claude_metrics/        -> BIN_DIR/claude_metrics/     (the package claude-metrics imports)
 #   tools/claude-pack.py         -> BIN_DIR/claude-pack         (optional: the packs library, ADR-007)
+#   tools/claude-threads.py      -> BIN_DIR/claude-threads      (optional: the plan of the pass over the app's threads)
+#   tools/claude_threads/        -> BIN_DIR/claude_threads/     (optional: its package and its settings rules.json)
 #   packs/<pack>/                -> CLAUDE_HOME/packs/<pack>/   (optional: one item per pack)
 #   packs/.claude-plugin/marketplace.json, packs/catalog.json, packs/CATALOG.md
 #                                -> CLAUDE_HOME/packs/...       (the generated catalog; required once packs/ is there)
@@ -337,9 +339,10 @@ managed_items() {
   printf '5\tfile\tglobal/home-agents.md\tHOME_AGENTS\n'
   printf '6\tmerge\tglobal/git-excludes\tGIT_EXCLUDES\n'
   # optional, so this lib.sh still installs (rolls back to) tags made before a package existed (claude_metrics:
-  # v2026.10.17 and older, time_register: v2026.10.23 and older); verify.sh requires both in the tree under test.
+  # v2026.10.17 and older, time_register: v2026.10.23 and older, claude_threads: v2026.11.52 and older, and the
+  # public tree has none); verify.sh requires the first two in the tree under test.
   # Before the commands: a new command that imports its package never runs without it
-  for n in claude_metrics time_register; do
+  for n in claude_metrics time_register claude_threads; do
     if [ -e "$t/tools/$n" ] || [ -L "$t/tools/$n" ]; then
       if [ ! -d "$t/tools/$n" ] || [ -L "$t/tools/$n" ]; then die "tools/$n must be a folder"; fi
       [ -z "$(find "$t/tools/$n" -type l -print -quit)" ] || die "tools/$n contains a symlink"
@@ -361,6 +364,15 @@ managed_items() {
   if [ -e "$t/tools/claude-pack.py" ] || [ -L "$t/tools/claude-pack.py" ]; then
     regular_file_or_die "$t/tools/claude-pack.py" tools/claude-pack.py
     printf '7\tfile\ttools/claude-pack.py\tBIN_DIR/claude-pack\n'
+  fi
+  # the plan of the pass over the app's threads, optional like the packs: tags up to v2026.11.52 and the public tree
+  # have none. The command and its package come and go together: one without the other is a broken tree
+  if [ -e "$t/tools/claude-threads.py" ] || [ -L "$t/tools/claude-threads.py" ]; then
+    regular_file_or_die "$t/tools/claude-threads.py" tools/claude-threads.py
+    [ -d "$t/tools/claude_threads" ] || die "tools/claude-threads.py needs its package tools/claude_threads"
+    printf '7\tfile\ttools/claude-threads.py\tBIN_DIR/claude-threads\n'
+  elif [ -e "$t/tools/claude_threads" ]; then
+    die "tools/claude_threads needs its command tools/claude-threads.py"
   fi
   if [ -e "$t/packs" ] || [ -L "$t/packs" ]; then
     if [ ! -d "$t/packs" ] || [ -L "$t/packs" ]; then die "packs must be a folder"; fi

@@ -814,5 +814,25 @@ fi
 # check of the sources of the vendored files, in every tree. Split off for size: scripts/verify-packs.sh, sourced here
 . "$REPO/scripts/verify-packs.sh"
 
+# 28. claude-threads, optional (the public tree has none): the command line finds its package (tools/claude_threads)
+# and its settings rules.json, writes no bytecode, and the plan of the pass over the app's threads holds on made-up
+# session records and transcripts in a temp folder (tests/claude-threads-test.py, offline: no live record is read).
+# A tree whose settings.json still allows the command must have the tool: only the export drops both together
+if [ ! -e tools/claude-threads.py ] && [ ! -e tools/claude_threads ]; then
+  if grep -q 'bin/claude-threads' global/settings.json; then
+    fail "claude-threads: global/settings.json allows ~/bin/claude-threads, the tree has no tools/claude-threads.py"
+  else
+    ok "claude-threads: not in this tree (the tool is optional)"
+  fi
+elif ! thout=$(python3 -I tools/claude-threads.py rules 2>&1) || [ -n "$(find tools -name __pycache__ -print -quit)" ]; then
+  fail "claude-threads: tools/claude-threads.py rules (or a __pycache__ under tools/)"; printf '%s\n' "$thout" | details
+elif [ ! -f tests/claude-threads-test.py ] || [ ! -f tests/claude_threads_cases.py ] || [ ! -f tests/claude_threads_drift.py ]; then
+  fail "claude-threads: tests/claude-threads-test.py or one of its case files (claude_threads_cases.py, claude_threads_drift.py) is missing"
+elif thout=$(python3 -I tests/claude-threads-test.py 2>&1); then
+  ok "$(printf '%s\n' "$thout" | tail -1)"
+else
+  fail "claude-threads: tests/claude-threads-test.py"; printf '%s\n' "$thout" | details
+fi
+
 echo "verify: $CHECKS checks, $FAILS failed"
 [ "$FAILS" -eq 0 ]
