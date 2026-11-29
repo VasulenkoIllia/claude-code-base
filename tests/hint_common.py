@@ -3,11 +3,16 @@ written again in Python (expect()), the stdin JSON the hook gets, the readers of
 hint-delivered.py the reader of one transcript (scan_file()): push calls and results, hint texts, compactions, runs
 and errors of session-hint."""
 import collections
+import importlib.util
 import os
 import re
+import signal
 import time
 
-from replay_common import blocks, records, session_of
+from replay_common import REPO, blocks, records, session_of
+
+HOOKS = os.path.join(REPO, 'hooks')   # the reader of heredocs stands next to the hook
+_exec = None                          # the module of bash-guard-exec.py, loaded with the first command that has <<
 
 NEXT = ("don't start it here: end this turn with a new-session card and a short brief (app: start_session, or "
         "hand_off_to_session for work in progress; CLI: update the STATUS checkpoint and suggest a new session). "
@@ -20,7 +25,9 @@ TEXT = {'PostToolUse': 'session-hint: push done. If the next step is a different
                        "permission prompt is the user's merge decision, so no question and no reply buttons before it "
                        '(in a session that shows no permission prompts, ask before the merge instead).',
         'SessionStart': 'session-hint: the context was just compacted. Відповідай українською, також wrap_up, плани, '
-                        'квізи. If the next step is a different task or feature, ' + NEXT}
+                        "квізи. If the next step is a different task or feature, don't start it here: with your edits "
+                        'uncommitted or your commits unpushed, ask about the commit first, the card comes only after '
+                        'the commit; otherwise ' + NEXT[len("don't start it here: "):]}
 EVENT = {'PostToolUse': 'PostToolUse', 'PullRequest': 'PostToolUse', 'SessionStart': 'SessionStart'}   # of each text
 # the hook's rules (session-hint.sh), as Python regexes with ASCII \s like bash [[:space:]] in the C locale (the hook
 # runs with LC_ALL=C)
@@ -96,9 +103,37 @@ def compact_payload(c):
             'source': 'compact', 'model': 'claude-opus-5-5'}
 
 
+def running(cmd, whole):
+    """The text of a command that runs here, as the hook gets it from hooks/bash-guard-exec.py for a command with a
+    heredoc: the reader itself, not written again (hooks/exec-tests.sh and tests/hook-replay.py judge it). The gates
+    with expect() prove the wiring around it: when the hook asks the reader and what it does with the answer. A
+    reader that is not there or does not load stops the gate (no hook would have it either); one that breaks on this
+    command, or reads past its own time (ALARM_S, where its alarm kills it under the hook), gives `whole`, the text
+    the hook judges then (its ShimExit line is the gate's error). Main thread only: the alarm is a signal."""
+    global _exec
+    if _exec is None:
+        spec = importlib.util.spec_from_file_location('bash_guard_exec', os.path.join(HOOKS, 'bash-guard-exec.py'))
+        _exec = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_exec)
+    before = signal.signal(signal.SIGALRM, _late)
+    signal.alarm(_exec.ALARM_S)
+    try:
+        return _exec.as_read(_exec.executed(cmd.replace('\0', ''))) + '\n'
+    except Exception:   # wide on purpose, as main() of the reader: the hook falls back for any error of it
+        return whole
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, before)
+
+
+def _late(*_):
+    raise TimeoutError('the reader of heredocs ran past its time')
+
+
 def expect(p):
     """The key in TEXT of the hint the hook must print for this payload, or None for silence (session-hint.sh's
-    rules). A subagent is known only by agent_id: its compaction comes without one and gets the hint."""
+    rules). A subagent is known only by agent_id: its compaction comes without one and gets the hint. A command with
+    a heredoc: the push and the dry run are judged on the text that runs here."""
     if p.get('agent_id'):
         return None
     if p['hook_event_name'] == 'SessionStart':
@@ -112,6 +147,8 @@ def expect(p):
     cmd = p['tool_input']['command'].rstrip('\n').replace('\\\n', ' ')   # $(...) in the hook drops trailing newlines
     if OPENED_RE.search(out) and 'already exists' not in out and PR_RE.search(cmd) and not MERGE_RE.search(cmd):
         return 'PullRequest'
+    if PUSH_RE.search(cmd) and '<<' in cmd:
+        cmd = running(p['tool_input']['command'], cmd)
     return 'PostToolUse' if PUSH_RE.search(cmd) and not DRY_RE.search(cmd) else None
 
 # ---------------------------------------------------------------- hint-delivered.py: the reader of one transcript

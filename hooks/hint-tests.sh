@@ -13,7 +13,8 @@ hand_off_to_session for work in progress; CLI: update the STATUS checkpoint and 
 PUSHED="session-hint: push done. If the next step is a different task or feature (not CI, a deploy or a fix of this \
 push), $NEXT"
 COMPACTED="session-hint: the context was just compacted. Відповідай українською, також wrap_up, плани, квізи. If the next \
-step is a different task or feature, $NEXT"
+step is a different task or feature, don't start it here: with your edits uncommitted or your commits unpushed, ask \
+about the commit first, the card comes only after the commit; otherwise ${NEXT#"don't start it here: "}"
 OPENED="session-hint: PR opened. Start one background call, not a poll: \`gh pr checks <number> --watch\` with \
 run_in_background (the app wakes you only on failures, not on green). When it ends green, say in one line what gets \
 merged into which branch and run \`gh pr merge\` right away: its permission prompt is the user's merge decision, so no \
@@ -75,7 +76,29 @@ fires fatal-mid-line "$(bash_inp $P 'git push' 'remote: note: fatal: is only a w
 fires flags-not-dry-run "$(bash_inp $P 'git push -o ci.skip -u origin feat-n')" $P "$PUSHED"
 fires push-option-n "$(bash_inp $P 'git push -on origin main')" $P "$PUSHED"   # -o takes a value: n is the option
 # as in bash-guard, git push in the text of a command counts too (a known false hint; tighten only on purpose)
-fires text-mention "$(bash_inp $P $'cat >>notes.md <<\'EOF\'\nthen git push -u origin x\nEOF')" $P "$PUSHED"
+fires text-echo "$(bash_inp $P 'echo "then git push -u origin x" >>notes.md')" $P "$PUSHED"
+fires text-commit-message "$(bash_inp $P 'git commit -qm "docs: git push after the tag"')" $P "$PUSHED"
+# tightened for a heredoc (the false hints of 22.11.2026): only the text that runs here counts, by bash-guard-exec.py.
+# A quoted heredoc that cat or tee writes to a file, or that python3 - reads as code, is text; with a push that runs
+# beside it the hint comes (the usual form: a commit with a heredoc message, then the push), and a dry run in the
+# text does not hide it; a dry run beside the text stays one
+GONE='git push only in text that does not run here'
+quiet heredoc-notes "$(bash_inp $P $'cat >>notes.md <<\'EOF\'\nthen git push -u origin x\nEOF')" "$GONE"
+quiet heredoc-python "$(bash_inp $P $'cd "/p a" && python3 -I - <<\'PY\'\nm = re.search(r"git push origin \\S+", cmd)\nPY')" "$GONE"
+quiet heredoc-tee "$(bash_inp $P $'tee -a n.md <<"EOF"\n| 9 natural `git push origin <branch>` |\nEOF')" "$GONE"
+quiet heredoc-commit-message "$(bash_inp $P $'git commit -qm "$(cat <<\'EOF\'\nhint: no git push in a heredoc\nEOF\n)"')" "$GONE"
+fires heredoc-and-push "$(bash_inp $P $'cat >>notes.md <<\'EOF\'\nnotes\nEOF\ngit push origin main' "$OK_OUT")" $P "$PUSHED"
+fires heredoc-commit-and-push "$(bash_inp $P $'git commit -qm "$(cat <<\'EOF\'\nhint: no git push in a heredoc\nEOF\n)" && git push' \
+  "$OK_OUT")" $P "$PUSHED"
+fires heredoc-dry-run-text "$(bash_inp $P $'cat >n.md <<\'EOF\'\ngit push --dry-run\nEOF\ngit push')" $P "$PUSHED"
+quiet heredoc-dry-run "$(bash_inp $P $'cat >n.md <<\'EOF\'\ngit push\nEOF\ngit push -n origin main')" 'dry run'
+# any doubt of the reader keeps the whole command: a shell that reads the heredoc, a bare delimiter (a $(...) in it
+# runs here), a script the text writes and then runs, a pipe after the heredoc
+fires heredoc-shell "$(bash_inp $P $'bash <<\'EOF\'\ngit push origin main\nEOF' "$OK_OUT")" $P "$PUSHED"
+fires heredoc-bare "$(bash_inp $P $'cat >>notes.md <<EOF\n$(git push origin main)\nEOF')" $P "$PUSHED"
+fires heredoc-script-run "$(bash_inp $P $'cat >p.sh <<\'EOF\'\ngit push\nEOF\nbash p.sh')" $P "$PUSHED"
+fires heredoc-piped "$(bash_inp $P $'cat <<\'EOF\' | bash\ngit push\nEOF')" $P "$PUSHED"
+fires heredoc-ssh "$(bash_inp $P $'ssh host <<\'EOF\'\ncd /srv && git push\nEOF')" $P "$PUSHED"
 # gh pr create whose output shows a new PR -> the PR hint, also with a push in the same command; a merge in the same
 # command leaves no decision: as if there were no gh pr create
 fires pr-created "$(bash_inp $P 'gh pr create --fill' "$PR_OUT")" $P "$OPENED"
@@ -123,7 +146,12 @@ EM=$'\xe2\x80\x83'
 LC_ALL=en_US.UTF-8 quiet utf8-em-space "$(bash_inp $P "git push${EM}origin")" 'no git push in the command'
 LC_ALL=en_US.UTF-8 fires utf8-em-space-flag "$(bash_inp $P "git push -n${EM}x")" $P "$PUSHED"
 quiet subagent "$(bash_inp $P 'git push' "$OK_OUT" '.agent_id = "a1b2c3" | .agent_type = "general-purpose"')" 'subagent'
-quiet subagent-compaction "$(start_inp compact '.agent_id = "a1b2c3"')" 'subagent'
+# A compaction of a subagent's own context: Claude Code (2.1.307, 2.1.321) sends SessionStart with the fields of the
+# main session, transcript_path of the main file and a prompt_id, and no agent_id or agent_type (docs/compat.md,
+# 2026-11-11), so the hook cannot tell and the subagent gets the line. An agent_id on this event is an input no
+# Claude Code sends yet: a later one that does keeps the subagent silent
+fires subagent-own-compaction "$(start_inp compact '.prompt_id = "p1"')" SessionStart "$COMPACTED"
+quiet compaction-with-agent-id "$(start_inp compact '.agent_id = "a1b2c3"')" 'subagent'
 quiet failure-event "$(bash_inp PostToolUseFailure 'git push')" 'other event, tool or input'
 quiet pre-tool-use "$(bash_inp PreToolUse 'git push')" 'other event, tool or input'
 quiet other-tool "$(bash_inp $P 'git push' '' '.tool_name = "Monitor"')" 'other event, tool or input'
@@ -206,12 +234,35 @@ hook_with_jq no-verdict "cat >/dev/null; printf 'tool_input\n'"   # the field li
 errcase jq-no-verdict ' JqOutput' "$T/no-verdict/session-hint.sh"
 hook_with_jq odd-field "cat >/dev/null; printf 'tool_inputs\ncompact\n'"   # a field name not in the set: no hint
 errcase jq-odd-field ' JqOutput' "$T/odd-field/session-hint.sh"
+# the reader of heredocs missing, broken or with an output that has no "end" line: the verdict on the whole command
+# (the hint of before) and one line in the error log; a command with no << never starts it
+execcase() {   # execcase <case> <log line end> <folder of a hook copy>: the push hint and exactly that one new line
+  local before new; before=$(size "$SESSION_HINT_ERRLOG")
+  out=$(bash_inp $P $'cat >>notes.md <<\'EOF\'\nthen git push -u origin x\nEOF' | /bin/bash "$T/$3/session-hint.sh"); rc=$?
+  new=$(tail -c +$((before + 1)) "$SESSION_HINT_ERRLOG" 2>/dev/null)
+  [ "$rc" -eq 0 ] && [ "$(printf '%s' "$out" | /usr/bin/jq -r '.hookSpecificOutput.additionalContext')" = "$PUSHED" ] &&
+    [[ $new != *$'\n'* && $new == ????-??-??T??:??:??Z\ "$2" ]] ||
+    { echo "FAIL session-hint $1: expected the push hint and one error-log line '$2', rc=$rc, log '$new'"; f=1; }
+}
+mkdir -p "$T/noexec" "$T/badexec" "$T/cutexec" "$T/errexec"
+for d in noexec badexec cutexec errexec; do cp "$H/session-hint.sh" "$T/$d/"; done
+execcase exec-missing 'ShimExit 2 bash-guard-exec.py' noexec
+printf 'raise SystemExit(3)\n' >"$T/badexec/bash-guard-exec.py"
+execcase exec-broken 'ShimExit 3 bash-guard-exec.py' badexec
+printf 'print("cat >>notes.md")\n' >"$T/cutexec/bash-guard-exec.py"   # no "end": a text that was cut
+execcase exec-no-end 'ShimOutput bash-guard-exec.py' cutexec
+printf 'import sys\nsys.stdout.write("error KeyError")\nsys.exit(1)\n' >"$T/errexec/bash-guard-exec.py"
+execcase exec-error 'ShimExit 1 KeyError bash-guard-exec.py' errexec
+run "$(bash_inp $P 'git push origin main')" "$T/noexec/session-hint.sh"; log_ok exec-not-started
+[ -n "$out" ] || { echo "FAIL session-hint exec-not-started: no hint for a push with no heredoc"; f=1; }
 bash_inp $P 'git push' | env -u SESSION_HINT_ERRLOG HOME="$T/home" /bin/bash "$T/nojq/session-hint.sh"
 grep -q ' JqExit 127$' "$T/home/.claude/logs/session-hint.err" 2>/dev/null ||
   { echo "FAIL session-hint default-log-path: no line in ~/.claude/logs/session-hint.err"; f=1; }
-# over DRIFT_CAP (32000 B) no more ShapeDrift lines, but a hook that dies still gets its line
+# over DRIFT_CAP (32000 B) no more ShapeDrift lines and none of a broken reader of heredocs, but a hook that dies
+# still gets its line
 head -c 32100 /dev/zero | tr '\0' x >"$SESSION_HINT_ERRLOG"
 bash_inp $P 'git push' '' 'del(.tool_response)' | /bin/bash "$H/session-hint.sh" >/dev/null
+bash_inp $P $'cat >>notes.md <<\'EOF\'\nthen git push -u origin x\nEOF' | /bin/bash "$T/noexec/session-hint.sh" >/dev/null
 printf 'push, but not json' | /bin/bash "$H/session-hint.sh"
 printf '' | /bin/bash "$H/session-hint.sh"
 [ "$(size "$SESSION_HINT_ERRLOG")" = 32100 ] || { echo "FAIL session-hint drift-cap: $(size "$SESSION_HINT_ERRLOG") B"; f=1; }

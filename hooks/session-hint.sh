@@ -1,19 +1,31 @@
 #!/bin/bash
 # PostToolUse Bash and SessionStart compact: after a git push that ran, and after every compaction, the model gets one
 # line of additionalContext: if the next step is a different task, end the turn with a new-session card instead of
-# continuing here; after a compaction also the owner's language. After a gh pr create that opened a PR: wait for CI in
+# continuing here; after a compaction also the owner's language, and that with edits not committed or commits not
+# pushed the question about the commit comes first and the card after the commit (the global rule of 23.11.2026; after
+# a push the tree is committed, so that line does not say it). After a gh pr create that opened a PR: wait for CI in
 # the background, since the app wakes a session only on red, never on green, and on green run gh pr merge at once: its
 # permission prompt (the ask rule in settings.json) is the owner's decision, a button before it was a second
 # confirmation of the same step (owner's decision 11.11.2026).
 # Only adds context, never blocks: always exit 0. Silent for a subagent (agent_id in the input: only the main session
-# can start one), a dry run and a push whose output says it failed (git push 2>&1 | tail exits 0). As in bash-guard,
-# git push in the text of a command (a heredoc, echo, grep, a commit message) counts too. A Bash call without "push" or
-# "pr create" (almost every call) leaves here before jq starts. SESSION_HINT_DEBUG=1: the reason for silence on stderr.
+# can start one), a dry run and a push whose output says it failed (git push 2>&1 | tail exits 0). A subagent is known
+# by agent_id alone, and only a Bash call carries it: after a compaction of a subagent's own context Claude Code runs
+# SessionStart with the fields of the main session and no agent_id (2.1.307 and 2.1.321, docs/compat.md, 2026-11-11),
+# so the compaction line reaches that subagent too.
+# As in bash-guard, git push in the text of a command (echo, grep, a commit message) counts too. Not in a heredoc: for
+# a command with << only the text that runs here counts, by the reader of the ask rules of bash-guard
+# (bash-guard-exec.py next to this file: the body of a quoted heredoc that cat or tee writes to a file, or that
+# python3 - or node - read as code, goes; any doubt keeps the whole command). A Bash call without "push" or
+# "pr create" (almost every call) leaves here before jq starts, one without << before python does.
+# SESSION_HINT_DEBUG=1: the reason for silence on stderr.
 # shim_log <what> [cap]: one line, no data, when jq fails (missing, killed, does not compile, a runtime error on valid
-# JSON, an odd verdict), so doctor.sh shows a dead hook; and ShapeDrift <fields> when an input field the hook reads
+# JSON, an odd verdict), so doctor.sh shows a dead hook; ShimExit or ShimOutput when the reader of heredocs fails
+# (python missing, killed or broken: the hook then judges the whole command, the hint of before); and ShapeDrift
+# <fields> when an input field the hook reads
 # came with another type or not at all (a Claude Code update changed the input?): the hook then goes on as before. No
-# line once the log is over cap bytes (64000); ShapeDrift comes with every call while the input stays odd, so it stops
-# at DRIFT_CAP and leaves room for the line of a hook that dies later
+# line once the log is over cap bytes (64000); ShapeDrift comes with every call while the input stays odd, and the
+# line of a broken reader with every push beside a heredoc, so both stop at DRIFT_CAP and leave room for the line of
+# a hook that dies later
 DRIFT_CAP=32000
 shim_log() {
   local log=${SESSION_HINT_ERRLOG:-$HOME/.claude/logs/session-hint.err}
@@ -25,11 +37,12 @@ emit() {
   printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"session-hint: %s"}}\n' "$1" "$2"
   exit 0
 }
-# hint <event> <what happened> <what the next step is not>: the line, the same for the app and the CLI
+# hint <event> <what happened> <what the next step is not> [what comes before the card]: the line, the same for the
+# app and the CLI
 hint() {
-  local next="If the next step is a different task or feature$3, don't start it here: end this turn with a new-session"
-  next+=" card and a short brief (app: start_session, or hand_off_to_session for work in progress; CLI: update the"
-  next+=" STATUS checkpoint and suggest a new session). Same task: continue."
+  local next="If the next step is a different task or feature$3, don't start it here: ${4-}end this turn with a"
+  next+=" new-session card and a short brief (app: start_session, or hand_off_to_session for work in progress; CLI:"
+  next+=" update the STATUS checkpoint and suggest a new session). Same task: continue."
   emit "$1" "$2 $next"
 }
 export LC_ALL=C   # [[:space:]] and [[:blank:]] mean ASCII only, as in tests/hint_common.py, whatever the user's locale
@@ -77,7 +90,10 @@ drift=${out%%$'\n'*}
 out=${out#*$'\n'}
 [ -z "$drift" ] || shim_log "ShapeDrift $drift" "$DRIFT_CAP"
 case $out in   # a closed set of verdicts: anything else (empty, cut, two verdicts) is a broken jq
-  compact) hint SessionStart 'the context was just compacted. Відповідай українською, також wrap_up, плани, квізи.' '' ;;
+  compact)   # the card only after the commit, as the global rule has it (v2026.11.51)
+    first='with your edits uncommitted or your commits unpushed, ask about the commit first, the card comes only after'
+    hint SessionStart 'the context was just compacted. Відповідай українською, також wrap_up, плани, квізи.' '' \
+      "$first the commit; otherwise " ;;
   'not an object' | subagent | 'other source' | 'other event, tool or input' | 'push failed') quiet "$out" ;;
   command | opened) quiet 'empty command' ;;   # $(...) drops the newline after the verdict when the command is empty
   command$'\n'* | opened$'\n'*) ;;
@@ -101,5 +117,21 @@ if [ "$verdict" = opened ] && [[ $cmd =~ ${R}create$E ]] && ! [[ $cmd =~ ${R}mer
   emit PostToolUse "$pr"
 fi
 [[ $cmd =~ $G$E ]] || quiet 'no git push in the command'
+# A heredoc in the command: bash-guard-exec.py prints the text that runs here, then a line "end" (as for bash-guard.sh,
+# whose helper() this follows); the push and the dry run are judged on that text. python missing, killed or broken, or
+# an output with no "end": one line in the error log (up to DRIFT_CAP) and the verdict on the whole command
+if [[ $cmd == *'<<'* ]]; then
+  py=/opt/homebrew/bin/python3
+  [ -x "$py" ] || py=/usr/bin/python3
+  rest=$(printf '%s' "$input" | "$py" -I "$(dirname "$0")/bash-guard-exec.py" 2>/dev/null); rc=$?
+  if [ "$rc" != 0 ]; then
+    [[ $rest =~ ^error\ ([A-Za-z_]+)$ ]] && rc="$rc ${BASH_REMATCH[1]}"
+    shim_log "ShimExit $rc bash-guard-exec.py" "$DRIFT_CAP"
+  elif [[ $rest != end && $rest != *$'\n'end ]]; then shim_log 'ShimOutput bash-guard-exec.py' "$DRIFT_CAP"
+  else
+    cmd=${rest%end}
+    [[ $cmd =~ $G$E ]] || quiet 'git push only in text that does not run here'
+  fi
+fi
 [[ $cmd =~ $G([[:blank:]]+$W)*[[:blank:]]+(--dry-run|-[fuvqd46]*n[fuvqd46]*)$E ]] && quiet 'dry run'
 hint PostToolUse 'push done.' ' (not CI, a deploy or a fix of this push)'

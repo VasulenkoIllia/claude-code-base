@@ -29,14 +29,21 @@ plain version) is not recorded, the next session judges again.
 Speaks only at the start of a new conversation (source startup or clear). A resume, a fork and a compaction go on
 with an old one, and the app resumes an old session with no prompt to follow (seen 08.11), so a line would be
 recorded as said and never reach the model. Silent for a subagent (agent_id) and outside a project too.
+Both checks are silent, and record nothing, in a temporary folder (owner's decision 23.11.2026: a test folder in a
+session's scratchpad got the line about Node): the project's root, by its real path, is /tmp, /private/tmp, $TMPDIR
+or the user's temp folder of macOS (what $TMPDIR holds there when nothing changed it; the hook's own $TMPDIR may be
+another one or empty), or lies under one of them. /var/tmp and the rest of /var/folders are not on the list. A root
+that is /, holds the home folder or lies in it does not count: a broken $TMPDIR must not silence real projects.
 The lines hold only numbers, dates, pack names of the catalog (each checked against the form of a pack name) and fixed
 words: the repository is untrusted.
 Never blocks: always exit 0. An error or the time gone: silence of that check, no record of it and one line (time,
-class, step) in ~/.claude/logs/node-std.err, which scripts/doctor.sh shows; the steps of the packs check are packs
-and pack-state, of the Node check skill, verdict and state, a record that was not written adds -record. An input
-field of another type or missing: a ShapeDrift line, then on as before.
+class, step) in ~/.claude/logs/node-std.err, which scripts/doctor.sh shows; before both checks the steps are input
+and temp (the look at the temporary folders), the steps of the packs check are packs and pack-state, of the Node
+check skill, verdict and state, a record that was not written adds -record. An input field of another type or
+missing: a ShapeDrift line, then on as before.
 Env (tests only): NODE_STD_SKILL=<folder of node_std.py>, NODE_STD_VERSIONS=<versions.json>, NODE_STD_STATE=<file>,
 NODE_STD_PACK_STATE=<file>, NODE_STD_ERRLOG=<file>, NODE_STD_TODAY=YYYY-MM-DD, NODE_STD_BUDGET_S=<seconds>,
+NODE_STD_TMP=<temporary folders, with : between them, in place of the list above: the tests live in one>,
 NODE_STD_DEBUG=1 (the reasons for silence on stderr, the ones of the packs check after "packs:").
 """
 import datetime
@@ -63,6 +70,8 @@ GRACE_S = 0.5          # after a check that used the budget up: the time to say 
 HOME_DEPTH = 40
 WORKTREE = re.compile(r'^(.*)/\.git/worktrees/[^/]+/?$')
 SMALL_FILE = 4096      # bytes of a .git file or of a worktree's gitdir file that are read
+TMP_ROOTS = ('/tmp', '/private/tmp')   # and $TMPDIR: folders of one-off work, never a project (temp_roots)
+DARWIN_USER_TEMP_DIR = 65537           # _CS_DARWIN_USER_TEMP_DIR of <unistd.h>: os.confstr has no name for it
 SPEAKS = ('behind', 'soon', 'eol', 'unpinned')
 NEW_CONVERSATION = ('startup', 'clear')  # the line comes with the first prompt; any other source, or none: silence
 ASK = (' In your first reply tell the owner this in one sentence and propose the upgrade as a task of its own: a'
@@ -128,6 +137,36 @@ def repo_root(cwd):
             break
         folder = os.path.dirname(folder)
     return cwd
+
+
+def user_temp():
+    """The user's temp folder of macOS, '' elsewhere or when the system does not say."""
+    if sys.platform != 'darwin':
+        return ''
+    try:
+        return os.confstr(DARWIN_USER_TEMP_DIR) or ''
+    except (ValueError, OSError):
+        return ''
+
+
+def temp_roots():
+    """The real paths of the temporary folders: TMP_ROOTS, $TMPDIR and user_temp(), or those of NODE_STD_TMP (tests).
+    Not one that is / or holds the home folder, and not a relative one. Of the hook's own list not one inside the
+    home folder either: a $TMPDIR that an odd environment points at a folder of projects would silence them with no
+    trace, while a line too many in a real temp folder there is the hook of before (the tests' home is a temp folder,
+    so their list may lie in it). With / for a home folder every root lies in it: the hook speaks everywhere."""
+    named = os.environ.get('NODE_STD_TMP')
+    roots = named.split(os.pathsep) if named else TMP_ROOTS + (os.environ.get('TMPDIR') or '', user_temp())
+    home = os.path.realpath(os.path.expanduser('~')) + os.sep
+    real = {os.path.realpath(r) for r in roots if os.path.isabs(r)}
+    return sorted(r for r in real if r != os.sep and not home.startswith(r + os.sep)
+                  and (named or not (r + os.sep).startswith(home)))
+
+
+def in_temp(root):
+    """The project's root is a temporary folder or lies in one, by real paths: /tmp/x comes as /private/tmp/x too."""
+    real = os.path.realpath(root) + os.sep
+    return any(real.startswith(r + os.sep) for r in temp_roots())
 
 
 def small_text(path):
@@ -335,6 +374,9 @@ def run(data):
         return debug('not a new conversation')
     cwd = os.path.abspath(data['cwd'] if os.path.isdir(data.get('cwd') or '') else os.getcwd())
     root = repo_root(cwd)
+    step = 'temp'   # a temp folder on a mount that hangs ends as TimeLimit temp, not as an error of the input
+    if in_temp(root):
+        return debug('a temporary folder')
     today = datetime.date.fromisoformat(os.environ.get('NODE_STD_TODAY') or datetime.date.today().isoformat())
     pending = []
     try:

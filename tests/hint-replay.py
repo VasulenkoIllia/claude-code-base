@@ -22,7 +22,8 @@ counts; --dump writes every replayed call with its outcome (commands hold client
 (gitignored, 0600). Sessions of this repo and /tmp are skipped unless --include-audit.
 
 Gate (exit 0 = PASS, 1 = FAIL, 2 = usage or setup error, no transcripts, no push calls): control inputs (a push fires,
-a gh pr create and a compaction fire, a dry run, a subagent push and a startup stay silent) with no error-log line; at
+a gh pr create and a compaction fire, a dry run, git push in the text of a heredoc, a subagent push and a startup stay
+silent) with no error-log line; at
 least 100 calls and 50 compactions replayed, at least one hint of each kind, at least one failed push in a main session (so the
 output of Bash results still reaches the rule; with none in the period, take more --days); the outcome equals expect() for every call (mismatches 0); 0 errors
 and timeouts (a non-zero exit, stderr other than the debug line, an error-log line); every hint is one JSON line with
@@ -127,8 +128,8 @@ def hint_of(out):
 
 
 def control(hook, env, errlog):
-    """Fixed inputs: a push, a gh pr create and a compaction fire, a dry run, a subagent push and a startup stay
-    silent."""
+    """Fixed inputs: a push, a gh pr create and a compaction fire, a dry run, git push in the text of a heredoc (a
+    hook whose reader of heredocs is dead gives the hint here), a subagent push and a startup stay silent."""
     before, b = size(errlog), {'hook_event_name': 'PostToolUse', 'tool_name': 'Bash', 'session_id': 'hint-replay',
                                'tool_response': {'stdout': '', 'stderr': ''}}
     cases = [(dict(b, tool_input={'command': 'git push origin main'}), 'PostToolUse'),
@@ -136,6 +137,7 @@ def control(hook, env, errlog):
                    tool_response={'stdout': 'https://github.com/o/r/pull/1', 'stderr': ''}), 'PullRequest'),
              ({'hook_event_name': 'SessionStart', 'source': 'compact'}, 'SessionStart'),
              (dict(b, tool_input={'command': 'git push --dry-run'}), ''),
+             (dict(b, tool_input={'command': "cat >>notes.md <<'EOF'\nthen git push origin main\nEOF"}), ''),
              (dict(b, tool_input={'command': 'git push'}, agent_id='a1'), ''),
              ({'hook_event_name': 'SessionStart', 'source': 'startup'}, '')]
     runs = [(run_hook(hook, p, env, TIMEOUT), want) for p, want in cases]

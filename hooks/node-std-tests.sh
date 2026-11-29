@@ -7,6 +7,9 @@
 # nothing), unknown never recorded; the text of each state, numbers only; the silent cases with their reason;
 # ShapeDrift, errors and the time budget logged, never printed; files of blank lines within the budget; the shim
 # without python.
+# A temporary folder: both checks silent, nothing recorded. These tests live in one, so the hook gets its list of
+# temporary folders from NODE_STD_TMP: one folder of the temp home; the list of the hook itself and its guard (a root
+# that holds the home folder) are tried with the variable unset.
 # The packs check (ADR-007), in a made-up catalog of the temp home: with no catalog nothing is said and no state file
 # made; a pack is named once per project, a project judged once per version of the signals, "nothing" included; the
 # line goes before both early exits of the Node check and with its line when both speak; a pack that is on, refused or
@@ -24,6 +27,7 @@ SKILL=$H/../skills/new-project
 [ -f "$SKILL/node_std.py" ] || SKILL=$H/../skills/own/new-project
 export NODE_STD_STATE="$T/state.jsonl" NODE_STD_ERRLOG="$T/err.log" NODE_STD_TODAY=2026-11-08
 export NODE_STD_PACK_STATE="$T/pack-state.jsonl"
+export NODE_STD_TMP="$T/tmp-root"   # in place of /tmp, /private/tmp and $TMPDIR: every project below lives in one of them
 unset NODE_STD_SKILL NODE_STD_DEBUG NODE_STD_BUDGET_S
 # install.sh runs these tests after its hooks step, before the skill of the tag is in place: that skill waits in the
 # staged tree (SETUP_STAGE of run_hook_tests in scripts/lib.sh), and the hook gets it as NODE_STD_SKILL
@@ -303,6 +307,56 @@ proj both package.json "$RV" pyproject.toml '' .nvmrc $'24\n' src/a.ts ''
 FIRES_MAX=2000 fires pack-both "$(inp "$T/both/src" clear)" "${HINT_A}frontend, python$HINT_Z"$'\n'"$BEHIND24$ASK"
 record pack-both both 26 behind; pwant pack-both both frontend,python
 quiet pack-both-again "$(inp "$T/both")" 'said for this project and standard'
+# --- a temporary folder (owner's decision 23.11.2026): a project that would get both lines is silent there and leaves
+# no record, from a subfolder, with no git and in the root itself too; by real paths: through a link to the project,
+# and with a root that is named by a link; one of several roots
+hushed() {   # hushed <case> <cwd>: silence for that reason, and not a word of the packs check
+  quiet "$1" "$(inp "$2")" 'a temporary folder'
+  ! grep -q '^node-std: packs: ' "$T/why" || { echo "FAIL node-std $1: the packs check ran in a temporary folder"; f=1; }
+}
+proj tmp-root/one package.json "$RV" pyproject.toml '' .nvmrc $'24\n' src/a.ts ''
+hushed temp "$T/tmp-root/one"; hushed temp-subfolder "$T/tmp-root/one/src"
+mkdir -p "$T/tmp-root/plain" && : >"$T/tmp-root/plain/pyproject.toml" && : >"$T/tmp-root/pyproject.toml"
+hushed temp-no-git "$T/tmp-root/plain"; hushed temp-root-itself "$T/tmp-root"
+ln -s "$T/tmp-root/one" "$T/one-link" && ln -s "$T/tmp-root" "$T/tmp-link"
+hushed temp-project-link "$T/one-link"
+NODE_STD_TMP="$T/tmp-link" hushed temp-root-link "$T/tmp-root/one"
+NODE_STD_TMP="$T/nowhere:$T/tmp-root" hushed temp-two-roots "$T/tmp-root/one"
+for c in one plain; do unrecorded temp "tmp-root/$c"; pwant temp "tmp-root/$c" ''; done
+# a neighbour whose name starts the same is a project; a root that is /, relative, or holds the home folder does not
+# count (the / case speaks with or without its guard: the unit check below is its proof); the hook's own list (no
+# NODE_STD_TMP) holds these tests' folder, so with a home elsewhere the project is silent, and with the temp home,
+# which every such root holds, it speaks
+proj tmp-root2 package.json "$RV" pyproject.toml '' .nvmrc $'24\n'
+FIRES_MAX=2000 fires temp-neighbour "$(inp "$T/tmp-root2")" "${HINT_A}frontend, python$HINT_Z"$'\n'"$BEHIND24$ASK"
+for c in /:slash "$T":home; do
+  proj "guard-${c##*:}" package.json "$PNPM" .nvmrc $'22\n'
+  NODE_STD_TMP="${c%:*}" fires "temp-guard-${c##*:}" "$(inp "$T/guard-${c##*:}")" "$SOON22"
+done
+proj tmp-root/rel package.json "$PNPM" .nvmrc $'22\n'   # a relative root would be read from the hook's own folder
+(cd "$T" && NODE_STD_TMP=tmp-root fires temp-guard-relative "$(inp "$T/tmp-root/rel")" "$SOON22"; exit "$f") || f=1
+# the list itself: no / in it (a session in / would match it), on macOS the user's temp folder of the system with no
+# $TMPDIR at all, elsewhere no such folder
+/usr/bin/python3 -I -c 'import importlib.util, os, sys
+sys.dont_write_bytecode = True
+spec = importlib.util.spec_from_file_location("hook", sys.argv[1] + "/node-std.py")
+hook = importlib.util.module_from_spec(spec); spec.loader.exec_module(hook)
+os.environ["NODE_STD_TMP"] = "/"; ok = hook.temp_roots() == [] and not hook.in_temp("/")
+del os.environ["NODE_STD_TMP"]; os.environ.pop("TMPDIR", None); os.environ["HOME"] = "/nonexistent"
+own = hook.user_temp()
+ok = ok and "/private/tmp" in hook.temp_roots() and (sys.platform != "darwin" or (
+    os.path.isabs(own) and os.path.realpath(own) in hook.temp_roots() and hook.in_temp(os.path.join(own, "x"))))
+hook.sys = type("Sys", (), {"platform": "linux"})
+sys.exit(0 if ok and hook.user_temp() == "" else 1)' "$H" ||
+  { echo "FAIL node-std temp-list: / in the list, or the user's temp folder of the system not in it"; f=1; }
+proj own-list package.json "$PNPM" .nvmrc $'22\n'
+(unset NODE_STD_TMP; HOME=/nonexistent hushed temp-own-list "$T/own-list"; exit "$f") || f=1
+unrecorded temp-own-list own-list
+(unset NODE_STD_TMP; fires temp-own-list-home "$(inp "$T/own-list")" "$SOON22"; exit "$f") || f=1
+# a $TMPDIR inside the home folder is not on the hook's own list (an odd environment may point it at real projects):
+# the project there speaks, as before this rule
+proj home-tmp/p package.json "$PNPM" .nvmrc $'22\n'
+(unset NODE_STD_TMP; TMPDIR="$T/home-tmp" fires temp-tmpdir-in-home "$(inp "$T/home-tmp/p")" "$SOON22"; exit "$f") || f=1
 # nothing to name is a record too: the project is not read again for this version of the signals
 proj none package.json "$PNPM" .nvmrc $'26\n'
 quiet pack-none "$(inp "$T/none")" 'state standard'; pwhy pack-none 'nothing new to name'; pwant pack-none none -

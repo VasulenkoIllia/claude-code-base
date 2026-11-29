@@ -157,7 +157,7 @@ From the lightest to the heaviest. The terminal commands work without Claude too
 Small cases:
 
 - A false secret block on a prompt: put `[secret-ok]` at the start or the end of the message.
-- A new session offers to upgrade the Node of a project: that is the node-std hook, once per project and standard, only in a new session or after `/clear`. You can skip it: it does not come back until the next standard.
+- A new session offers to upgrade the Node of a project: that is the node-std hook, once per project and standard, only in a new session or after `/clear`, not in a temporary folder (`/tmp`, `/private/tmp`, `$TMPDIR`). You can skip it: it does not come back until the next standard.
 - A commit prints a `docs-sync: …` line: the commit and the push went through, only the docs did not sync; the cause is in the line and in `~/.claude/logs/docs-sync.err`.
 - One project behaves unlike the rest: `bash scripts/project-doctor.sh <project folder>` in the repo folder, read-only.
 
