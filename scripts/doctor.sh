@@ -442,7 +442,7 @@ elif [ -s "$ERRLOG" ]; then
 fi
 
 # The packs library (ADR-007), read only. Silent when the base has no catalog and Claude Code keeps no record of one
-# (a tag before the library, the public version). With a catalog: one line with its packs, whether Claude Code has
+# (a tag before the library). With a catalog: one line with its packs, whether Claude Code has
 # registered it, and the projects of PROJECTS_DIR that enable a pack (enabledPlugins in .claude/settings.local.json;
 # a link and a worktree copy aside). WARNs: a pack that a project enables and the catalog does not have (a rollback
 # took it: the session starts without it and says nothing, only `claude plugin list` does); a settings.local.json
@@ -460,7 +460,7 @@ fi
 # And what to propose (L3, ADR-007): a second line `library:` names the packs whose file signals match a project that
 # neither enables the pack nor has it set to false (a false is the owner's refusal), by `claude-pack suggest --all` of
 # the repo (read-only, the root of each project only, no git call). Silent when there is nothing to propose or the repo
-# has no tools/claude-pack.py (the public version). "Nothing to propose" is said only when the tool looked: a tool that
+# has no tools/claude-pack.py (a tag before the library). "Nothing to propose" is said only when the tool looked: a tool that
 # fails (any exit but 0 and 3) is a WARN with its last line; with exit 3 the match lines hold and two more WARNs name
 # what it did not read, as a match there is not known: settings the jq pass above took for readable (a link, a
 # .claude folder that is one, over 1 MB, enabledPlugins that is no object) and signal files (a link, a pipe, over 1 MB,

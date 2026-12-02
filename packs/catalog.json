@@ -1,0 +1,643 @@
+{
+  "schema": 1,
+  "catalog": "library",
+  "packs": [
+    {
+      "name": "devops",
+      "description": "Server and delivery: a security audit of a Linux server, Docker on it and the infra files of a repo, built on known scanners; CI pipelines in GitHub Actions and GitLab CI; the release path to production with health checks and a rollback, Docker Compose on one server first",
+      "domain": "devops",
+      "status": "pilot",
+      "when": "Сервер і доставка: аудит безпеки сервера й Docker, CI в GitHub Actions чи GitLab CI, викладка на прод з перевіркою і відкатом",
+      "keywords": [
+        "devops",
+        "сервер",
+        "vps",
+        "аудит сервера",
+        "hardening",
+        "ci",
+        "cd",
+        "github actions",
+        "gitlab ci",
+        "пайплайн",
+        "деплой",
+        "викладка",
+        "відкат",
+        "terraform",
+        "ansible"
+      ],
+      "references": [],
+      "signals": {
+        "cwd": [],
+        "filesRead": [],
+        "manifestDeps": []
+      },
+      "card": {
+        "types": [],
+        "ui": []
+      },
+      "requires": {
+        "packs": [],
+        "mcp": [],
+        "hosts": [],
+        "env": [],
+        "cli": []
+      },
+      "cost": {
+        "desc_chars": 1326,
+        "auto_skills": 3,
+        "agents": 0,
+        "always_on_tokens": 510
+      },
+      "skills": [
+        {
+          "name": "ci-pipeline",
+          "desc_chars": 403,
+          "auto": true,
+          "class": "derived",
+          "source": "wshobson/agents@12bcec79ec7f",
+          "license": "MIT",
+          "reviewed": "2026-11-22"
+        },
+        {
+          "name": "deploy-pipeline",
+          "desc_chars": 478,
+          "auto": true,
+          "class": "derived",
+          "source": "affaan-m/ECC@4adeee6732a1, wshobson/agents@12bcec79ec7f",
+          "license": "MIT",
+          "reviewed": "2026-11-22"
+        },
+        {
+          "name": "server-audit",
+          "desc_chars": 445,
+          "auto": true,
+          "class": "own",
+          "source": null,
+          "license": null,
+          "reviewed": null
+        }
+      ],
+      "agents": [],
+      "evals": {
+        "cases": 12,
+        "trigger_pass": "12/12",
+        "task_better": null,
+        "ran": "2026-11-22",
+        "stale_triggers": false,
+        "stale_tasks": null
+      }
+    },
+    {
+      "name": "frontend",
+      "description": "Web UI on React: the design direction of a page or a screen that comes with no design, and UI animation with the Motion library (tokens, patterns, gestures, reduced motion, server rendering)",
+      "domain": "frontend",
+      "status": "pilot",
+      "when": "Веб-інтерфейс на React (Vite чи Next.js): дизайн сторінки чи екрана без макета, анімації на Motion",
+      "keywords": [
+        "frontend",
+        "react",
+        "next.js",
+        "vite",
+        "інтерфейс",
+        "дизайн",
+        "лендинг",
+        "ui",
+        "анімація",
+        "motion",
+        "framer-motion"
+      ],
+      "references": [],
+      "signals": {
+        "cwd": [],
+        "filesRead": [],
+        "manifestDeps": [
+          {
+            "file": "package.json",
+            "pattern": "(?s)\\A(?=.*\"react\"\\s*:)(?=.*\"(vite|next)\"\\s*:)"
+          }
+        ]
+      },
+      "card": {
+        "types": [
+          "fullstack"
+        ],
+        "ui": [
+          "A",
+          "B"
+        ]
+      },
+      "requires": {
+        "packs": [],
+        "mcp": [],
+        "hosts": [],
+        "env": [],
+        "cli": []
+      },
+      "cost": {
+        "desc_chars": 690,
+        "auto_skills": 2,
+        "agents": 0,
+        "always_on_tokens": 272
+      },
+      "skills": [
+        {
+          "name": "frontend-design",
+          "desc_chars": 338,
+          "auto": true,
+          "class": "derived",
+          "source": "anthropics/skills@e4bb5d960d87",
+          "license": "Apache-2.0",
+          "reviewed": "2026-11-22"
+        },
+        {
+          "name": "motion",
+          "desc_chars": 352,
+          "auto": true,
+          "class": "derived",
+          "source": "affaan-m/ECC@4adeee6732a1",
+          "license": "MIT",
+          "reviewed": "2026-11-22"
+        }
+      ],
+      "agents": [],
+      "evals": {
+        "cases": 8,
+        "trigger_pass": "7/8",
+        "task_better": null,
+        "ran": "2026-11-22",
+        "stale_triggers": false,
+        "stale_tasks": null
+      }
+    },
+    {
+      "name": "marketing",
+      "description": "Marketing, wave 1: the product context document, page copy and copy editing, page and form CRO, the SEO audit, schema markup, site structure and analytics",
+      "domain": "marketing",
+      "status": "pilot",
+      "when": "Сайт чи лендинг продукту: контекст продукту, тексти сторінок, конверсія, SEO, розмітка schema.org, структура сайту, аналітика",
+      "keywords": [
+        "маркетинг",
+        "лендинг",
+        "копірайт",
+        "конверсія",
+        "cro",
+        "seo",
+        "schema.org",
+        "структура сайту",
+        "аналітика",
+        "ga4",
+        "utm"
+      ],
+      "references": [],
+      "signals": {
+        "cwd": [],
+        "filesRead": [],
+        "manifestDeps": []
+      },
+      "card": {
+        "types": [],
+        "ui": []
+      },
+      "requires": {
+        "packs": [],
+        "mcp": [],
+        "hosts": [],
+        "env": [],
+        "cli": []
+      },
+      "cost": {
+        "desc_chars": 2354,
+        "auto_skills": 8,
+        "agents": 0,
+        "always_on_tokens": 952
+      },
+      "skills": [
+        {
+          "name": "analytics",
+          "desc_chars": 283,
+          "auto": true,
+          "class": "derived",
+          "source": "coreyhaines31/marketingskills@1f837447b20b",
+          "license": "MIT",
+          "reviewed": "2026-11-14"
+        },
+        {
+          "name": "copy-editing",
+          "desc_chars": 268,
+          "auto": true,
+          "class": "derived",
+          "source": "coreyhaines31/marketingskills@1f837447b20b",
+          "license": "MIT",
+          "reviewed": "2026-11-14"
+        },
+        {
+          "name": "copywriting",
+          "desc_chars": 299,
+          "auto": true,
+          "class": "derived",
+          "source": "coreyhaines31/marketingskills@1f837447b20b",
+          "license": "MIT",
+          "reviewed": "2026-11-14"
+        },
+        {
+          "name": "cro",
+          "desc_chars": 312,
+          "auto": true,
+          "class": "derived",
+          "source": "coreyhaines31/marketingskills@1f837447b20b",
+          "license": "MIT",
+          "reviewed": "2026-11-14"
+        },
+        {
+          "name": "product-marketing",
+          "desc_chars": 288,
+          "auto": true,
+          "class": "derived",
+          "source": "coreyhaines31/marketingskills@1f837447b20b",
+          "license": "MIT",
+          "reviewed": "2026-11-14"
+        },
+        {
+          "name": "schema",
+          "desc_chars": 298,
+          "auto": true,
+          "class": "derived",
+          "source": "coreyhaines31/marketingskills@1f837447b20b",
+          "license": "MIT",
+          "reviewed": "2026-11-14"
+        },
+        {
+          "name": "seo-audit",
+          "desc_chars": 305,
+          "auto": true,
+          "class": "derived",
+          "source": "coreyhaines31/marketingskills@1f837447b20b",
+          "license": "MIT",
+          "reviewed": "2026-11-14"
+        },
+        {
+          "name": "site-architecture",
+          "desc_chars": 301,
+          "auto": true,
+          "class": "derived",
+          "source": "coreyhaines31/marketingskills@1f837447b20b",
+          "license": "MIT",
+          "reviewed": "2026-11-14"
+        }
+      ],
+      "agents": [],
+      "evals": {
+        "cases": 29,
+        "trigger_pass": "24/24",
+        "task_better": "2/5",
+        "ran": "2026-11-15",
+        "stale_triggers": false,
+        "stale_tasks": false
+      }
+    },
+    {
+      "name": "mobile-expo",
+      "description": "Mobile apps on Expo and React Native: the router of the pack and shared rules, navigation, native UI, animation, builds and store releases with EAS, OTA updates, SDK upgrades, a web app turned native, component tests; the remote Expo MCP server",
+      "domain": "mobile",
+      "status": "pilot",
+      "when": "Мобільний застосунок на Expo чи React Native: екрани й навігація, анімації, збірка й публікація через EAS, оновлення, тести",
+      "keywords": [
+        "expo",
+        "react native",
+        "eas",
+        "мобільний застосунок",
+        "ios",
+        "android",
+        "testflight",
+        "app store",
+        "google play",
+        "expo router",
+        "reanimated"
+      ],
+      "references": [],
+      "signals": {
+        "cwd": [],
+        "filesRead": [
+          "eas.json"
+        ],
+        "manifestDeps": [
+          {
+            "file": "package.json",
+            "pattern": "\"(expo|react-native)\"\\s*:"
+          }
+        ]
+      },
+      "card": {
+        "types": [],
+        "ui": []
+      },
+      "requires": {
+        "packs": [],
+        "mcp": [
+          "expo"
+        ],
+        "hosts": [
+          "mcp.expo.dev"
+        ],
+        "env": [],
+        "cli": []
+      },
+      "cost": {
+        "desc_chars": 2252,
+        "auto_skills": 9,
+        "agents": 0,
+        "always_on_tokens": 989
+      },
+      "skills": [
+        {
+          "name": "eas-app-stores",
+          "desc_chars": 271,
+          "auto": true,
+          "class": "derived",
+          "source": "expo/skills@ab6cb2c58b0d",
+          "license": "MIT",
+          "reviewed": "2026-11-15"
+        },
+        {
+          "name": "eas-update",
+          "desc_chars": 246,
+          "auto": true,
+          "class": "derived",
+          "source": "expo/skills@ab6cb2c58b0d",
+          "license": "MIT",
+          "reviewed": "2026-11-15"
+        },
+        {
+          "name": "expo-animation",
+          "desc_chars": 270,
+          "auto": true,
+          "class": "derived",
+          "source": "emilkowalski/skills@64eb3deb9a5f, expo/skills@ab6cb2c58b0d",
+          "license": "MIT",
+          "reviewed": "2026-11-15"
+        },
+        {
+          "name": "expo-native-ui",
+          "desc_chars": 264,
+          "auto": true,
+          "class": "derived",
+          "source": "expo/skills@ab6cb2c58b0d",
+          "license": "MIT",
+          "reviewed": "2026-11-15"
+        },
+        {
+          "name": "expo-overview",
+          "desc_chars": 246,
+          "auto": true,
+          "class": "derived",
+          "source": "expo/skills@ab6cb2c58b0d",
+          "license": "MIT",
+          "reviewed": "2026-11-15"
+        },
+        {
+          "name": "expo-router",
+          "desc_chars": 213,
+          "auto": true,
+          "class": "derived",
+          "source": "expo/skills@ab6cb2c58b0d",
+          "license": "MIT",
+          "reviewed": "2026-11-15"
+        },
+        {
+          "name": "expo-upgrade",
+          "desc_chars": 223,
+          "auto": true,
+          "class": "derived",
+          "source": "expo/skills@ab6cb2c58b0d",
+          "license": "MIT",
+          "reviewed": "2026-11-15"
+        },
+        {
+          "name": "expo-web-to-native",
+          "desc_chars": 285,
+          "auto": true,
+          "class": "derived",
+          "source": "expo/skills@ab6cb2c58b0d",
+          "license": "MIT",
+          "reviewed": "2026-11-15"
+        },
+        {
+          "name": "react-native-testing",
+          "desc_chars": 234,
+          "auto": true,
+          "class": "derived",
+          "source": "callstack/react-native-testing-library@564a84294717, callstackincubator/agent-skills@59e9d17446a2",
+          "license": "MIT",
+          "reviewed": "2026-11-15"
+        }
+      ],
+      "agents": [],
+      "evals": {
+        "cases": 27,
+        "trigger_pass": "27/27",
+        "task_better": null,
+        "ran": "2026-11-15",
+        "stale_triggers": false,
+        "stale_tasks": null
+      }
+    },
+    {
+      "name": "python",
+      "description": "Python: a language reviewer, the stack rules (uv, ruff, pyright, pytest) and the test rules for a project with Python code",
+      "domain": "python",
+      "status": "active",
+      "when": "Проєкт з кодом на Python: сервіс на uv з pyproject.toml або репо зі скриптами .py",
+      "keywords": [
+        "python",
+        "uv",
+        "ruff",
+        "pyright",
+        "pytest",
+        "fastapi",
+        "pydantic"
+      ],
+      "references": [],
+      "signals": {
+        "cwd": [],
+        "filesRead": [
+          "pyproject.toml",
+          "uv.lock",
+          ".python-version"
+        ],
+        "manifestDeps": []
+      },
+      "card": {
+        "types": [],
+        "ui": []
+      },
+      "requires": {
+        "packs": [],
+        "mcp": [],
+        "hosts": [],
+        "env": [],
+        "cli": [
+          "uv"
+        ]
+      },
+      "cost": {
+        "desc_chars": 769,
+        "auto_skills": 2,
+        "agents": 1,
+        "always_on_tokens": 206
+      },
+      "skills": [
+        {
+          "name": "python-stack",
+          "desc_chars": 325,
+          "auto": true,
+          "class": "derived",
+          "source": "astral-sh/agent-plugins@855418fb9ebf, astral-sh/uv-docker-example@694c26ad90e4, astral-sh/uv@e186edcdcc30",
+          "license": "MIT",
+          "reviewed": "2026-11-13"
+        },
+        {
+          "name": "python-tests",
+          "desc_chars": 239,
+          "auto": true,
+          "class": "own",
+          "source": null,
+          "license": null,
+          "reviewed": null
+        }
+      ],
+      "agents": [
+        {
+          "name": "python-reviewer",
+          "desc_chars": 205,
+          "class": "derived",
+          "source": "affaan-m/everything-claude-code@2d515e4fc2dd",
+          "license": "MIT",
+          "reviewed": "2026-11-13"
+        }
+      ],
+      "evals": {
+        "cases": 11,
+        "trigger_pass": "6/6",
+        "task_better": "4/5",
+        "ran": "2026-11-15",
+        "stale_triggers": false,
+        "stale_tasks": false
+      }
+    },
+    {
+      "name": "web3d",
+      "description": "3D on the web with three.js and React Three Fiber: scene setup, loading models and textures, lights, shadows and materials, picking and camera controls, performance, React components on fiber and drei",
+      "domain": "3d",
+      "status": "pilot",
+      "when": "3D-сцена у вебі на three.js чи React Three Fiber: сцена й камера, моделі glTF, світло й матеріали, кліки й керування камерою, швидкодія",
+      "keywords": [
+        "three.js",
+        "threejs",
+        "react three fiber",
+        "r3f",
+        "drei",
+        "3d",
+        "3д",
+        "webgl",
+        "webgpu",
+        "gltf",
+        "glb",
+        "3d-сцена",
+        "3d-модель"
+      ],
+      "references": [],
+      "signals": {
+        "cwd": [],
+        "filesRead": [],
+        "manifestDeps": [
+          {
+            "file": "package.json",
+            "pattern": "\"(three|@react-three/fiber)\"\\s*:"
+          }
+        ]
+      },
+      "card": {
+        "types": [],
+        "ui": []
+      },
+      "requires": {
+        "packs": [],
+        "mcp": [],
+        "hosts": [],
+        "env": [],
+        "cli": []
+      },
+      "cost": {
+        "desc_chars": 2240,
+        "auto_skills": 6,
+        "agents": 0,
+        "always_on_tokens": 935
+      },
+      "skills": [
+        {
+          "name": "threejs-fundamentals",
+          "desc_chars": 372,
+          "auto": true,
+          "class": "derived",
+          "source": "CloudAI-X/threejs-skills@0e181866f095",
+          "license": "MIT",
+          "reviewed": "2026-11-22"
+        },
+        {
+          "name": "threejs-interaction",
+          "desc_chars": 381,
+          "auto": true,
+          "class": "derived",
+          "source": "CloudAI-X/threejs-skills@0e181866f095",
+          "license": "MIT",
+          "reviewed": "2026-11-22"
+        },
+        {
+          "name": "threejs-lighting",
+          "desc_chars": 372,
+          "auto": true,
+          "class": "derived",
+          "source": "CloudAI-X/threejs-skills@0e181866f095",
+          "license": "MIT",
+          "reviewed": "2026-11-22"
+        },
+        {
+          "name": "threejs-loaders",
+          "desc_chars": 381,
+          "auto": true,
+          "class": "derived",
+          "source": "CloudAI-X/threejs-skills@0e181866f095",
+          "license": "MIT",
+          "reviewed": "2026-11-22"
+        },
+        {
+          "name": "threejs-performance",
+          "desc_chars": 370,
+          "auto": true,
+          "class": "derived",
+          "source": "CloudAI-X/threejs-skills@0e181866f095",
+          "license": "MIT",
+          "reviewed": "2026-11-22"
+        },
+        {
+          "name": "threejs-react-three-fiber",
+          "desc_chars": 364,
+          "auto": true,
+          "class": "derived",
+          "source": "CloudAI-X/threejs-skills@0e181866f095",
+          "license": "MIT",
+          "reviewed": "2026-11-22"
+        }
+      ],
+      "agents": [],
+      "evals": {
+        "cases": 24,
+        "trigger_pass": "24/24",
+        "task_better": null,
+        "ran": "2026-11-22",
+        "stale_triggers": false,
+        "stale_tasks": null
+      }
+    }
+  ]
+}

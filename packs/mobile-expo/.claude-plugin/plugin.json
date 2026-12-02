@@ -1,0 +1,20 @@
+{
+  "name": "mobile-expo",
+  "description": "Mobile apps on Expo and React Native: the router of the pack and shared rules, navigation, native UI, animation, builds and store releases with EAS, OTA updates, SDK upgrades, a web app turned native, component tests; the remote Expo MCP server",
+  "version": "1.0.0",
+  "author": {"name": "claude-setup-base"},
+  "license": "MIT",
+  "metadata": {
+    "library": {
+      "domain": "mobile",
+      "status": "pilot",
+      "when": "Мобільний застосунок на Expo чи React Native: екрани й навігація, анімації, збірка й публікація через EAS, оновлення, тести",
+      "keywords": ["expo", "react native", "eas", "мобільний застосунок", "ios", "android", "testflight", "app store", "google play", "expo router", "reanimated"],
+      "signals": {
+        "filesRead": ["eas.json"],
+        "manifestDeps": [{"file": "package.json", "pattern": "\"(expo|react-native)\"\\s*:"}]
+      },
+      "requires": {"mcp": ["expo"], "hosts": ["mcp.expo.dev"]}
+    }
+  }
+}

@@ -120,7 +120,7 @@ def check_two_repos(t, env, gh_root, root):
 def real_rows(t):
     """(where, repo) of every row of the items.tsv files of the real tree, read here anew."""
     files, packs = [('core', os.path.join(t.REPO, 'vendor', 'items.tsv'))], os.path.join(t.REPO, 'packs')
-    for name in sorted(os.listdir(packs)) if os.path.isdir(packs) else []:   # the public version has no packs
+    for name in sorted(os.listdir(packs)) if os.path.isdir(packs) else []:   # a tree before the library has no packs
         files.append(('pack ' + name, os.path.join(packs, name, 'vendor', 'items.tsv')))
     return [(where, line.split('\t')[2]) for where, path in files if os.path.isfile(path)
             for line in t.read(path).split('\n')[1:] if line.strip()]

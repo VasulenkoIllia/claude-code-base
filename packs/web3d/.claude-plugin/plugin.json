@@ -1,0 +1,18 @@
+{
+  "name": "web3d",
+  "description": "3D on the web with three.js and React Three Fiber: scene setup, loading models and textures, lights, shadows and materials, picking and camera controls, performance, React components on fiber and drei",
+  "version": "1.0.0",
+  "author": {"name": "claude-setup-base"},
+  "license": "MIT",
+  "metadata": {
+    "library": {
+      "domain": "3d",
+      "status": "pilot",
+      "when": "3D-сцена у вебі на three.js чи React Three Fiber: сцена й камера, моделі glTF, світло й матеріали, кліки й керування камерою, швидкодія",
+      "keywords": ["three.js", "threejs", "react three fiber", "r3f", "drei", "3d", "3д", "webgl", "webgpu", "gltf", "glb", "3d-сцена", "3d-модель"],
+      "signals": {
+        "manifestDeps": [{"file": "package.json", "pattern": "\"(three|@react-three/fiber)\"\\s*:"}]
+      }
+    }
+  }
+}

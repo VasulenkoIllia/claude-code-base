@@ -5,8 +5,8 @@ the settings and signal files it did not read: "nothing to propose" is never sai
 and the catalog lacks, a settings.local.json or a catalog.json that does not read, the records Claude Code keeps
 of a catalog that is gone, a project (also a worktree of it) that declares a catalog named library of its own under
 either key of Claude Code, and a record of Claude Code that is not the folder of the base. Every other case of
-doctor-test.py runs with no catalog and proves the silence. A tree without tools/claude-pack.py (the public version)
-has no second line and none of its WARNs: the same steps prove that.
+doctor-test.py runs with no catalog and proves the silence. A tree without tools/claude-pack.py (a tag before the
+library) has no second line and none of its WARNs: the same steps prove that.
 The use of the packs (use_fails; ADR-007, L4): the line `library use` and the WARNs that tools/claude-metrics.py --packs
 --doctor gives doctor, on a sandbox with a journal of claude-pack and made-up sessions: a pack on by hand, a call, a pack
 with no call in 60 days, the reviews that are due and one recorded, a skill list near its limit in a project with no pack,
@@ -139,7 +139,7 @@ def library_fails(tmp, data, t):
     for project, name in (('s', 'alpha'), ('t', 'alpha'), ('t', 'beta'), ('p', 'alpha'), ('q', 'beta'), ('copy', 'alpha')):
         put(os.path.join(projects, project, name + '.toml'), '')
     five = used.replace('2 pack(s) in CLAUDE_HOME/packs (alpha, beta)', '5 pack(s) in CLAUDE_HOME/packs (alpha, beta, gamma, delta, epsilon)')
-    # the second line and its WARNs come from claude-pack of the tree; the public version has no such tool and says nothing
+    # the second line and its WARNs come from claude-pack of the tree; a tree before the library has no such tool and says nothing
     tool = os.path.isfile(os.path.join(os.path.dirname(os.path.dirname(t.DOCTOR)), 'tools', 'claude-pack.py'))
 
     def propose(text):

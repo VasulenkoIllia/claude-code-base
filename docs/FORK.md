@@ -10,7 +10,7 @@
 
 ## Цикл
 
-1. Правка в репо, потім `bash scripts/verify.sh`. Останній рядок `verify: N checks, 0 failed`. Він перевіряє JSON, shellcheck, тести хуків на копіях, межі розміру правил ([ADR-002](adr/ADR-002-claude-md-budget.md)), gitleaks дерева і стандарт нового проєкту; живих файлів не чіпає.
+1. Правка в репо, потім `bash scripts/verify.sh`. Останній рядок `verify: N checks, 0 failed`. Він перевіряє JSON, shellcheck, тести хуків на копіях, межі розміру правил ([ADR-002](adr/ADR-002-claude-md-budget.md)), gitleaks дерева і стандарт нового проєкту; живих файлів не чіпає. Зачепили `packs/`: перед verify `python3 -I scripts/catalog.py` (три файли каталогу лише генеруються, руками їх не правлять).
 2. Зачепили хуки чи дозволи `global/settings.json`: `bash hooks/test-all.sh`, потім ваша історія команд за 60 днів через живі й нові хуки: `python3 -I tests/hook-replay.py --days 60`. Рядок `gate` закінчується на PASS: нових блоків і помилок 0, нових запитів дозволу в медіані не більше одного на робочий день. Правили dup-guard: ще `python3 -I tests/edit-replay.py --days 60`; doc-reminder: `python3 -I tests/commit-replay.py --days 60`; session-hint: `python3 -I tests/hint-replay.py --days 60`.
 3. Зачепили `scripts/install.sh`, `lib.sh` чи `rollback.sh`: `python3 -I tests/install-drift-test.py`, рядок `0 failed`.
 4. Зачепили глобальний файл чи rules: межі в байтах перевіряє verify, токени міряйте методом з ADR-002.

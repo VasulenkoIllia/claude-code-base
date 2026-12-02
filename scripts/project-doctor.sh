@@ -27,8 +27,8 @@ CLAUDE_HOME=${CLAUDE_HOME:-$HOME/.claude}
 VIS_CACHE=${VIS_CACHE:-$REPO/local/repo-visibility.tsv}
 NVM_HOOK=$REPO/hooks/nvm-env.sh
 NODE_STD=$REPO/skills/own/new-project/node_std.py   # the Node standard of the repo's versions.json
-# The packs library (ADR-007): the repo copy of claude-pack, only when the live home has a catalog; without one (the
-# public version) the column packs, its legend lines and the count of the summary are not printed
+# The packs library (ADR-007): the repo copy of claude-pack, only when the live home has a catalog; without one (a
+# home before the library) the column packs, its legend lines and the count of the summary are not printed
 PACK_TOOL=""
 if [ -f "$REPO/tools/claude-pack.py" ] && [ -f "$CLAUDE_HOME/packs/catalog.json" ]; then PACK_TOOL=$REPO/tools/claude-pack.py; fi
 BIG=15360       # bytes; the limit of the global rule for a project instruction file («rules and facts only, ~15 KB»); doctor.sh warns from twice that

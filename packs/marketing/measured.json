@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "always_on_tokens": 952,
+  "desc_hash": "21262813ea8e5551f0a0c3dd79b7205887c2a24adf0ac055fe92c9b8aa0ed952",
+  "body_hash": "6182042dbac3db4e27e8074b4593c52917a838f1e5a8e9f917df40a1ec9cb6f8",
+  "evals": {
+    "ran": "2026-11-15",
+    "trigger_pass": "24/24",
+    "task_better": "2/5"
+  },
+  "history": [
+    {
+      "date": "2026-11-14",
+      "cli": "2.1.325",
+      "model": null,
+      "always_on_tokens": 952,
+      "evals": {
+        "cases": 24,
+        "runs_per_case": 3,
+        "ablation": "none",
+        "trigger_pass": "24/24",
+        "runs_passed": "72/72",
+        "cost_usd": 9.11
+      },
+      "note": "Always-on from `claude --plugin-dir packs/marketing plugin details marketing`. Trigger cases only, by `claude plugin eval packs/marketing --runs 3 --ablation none --no-publish`: 16 cases that must call their skill (48/48 runs) and 8 near ones that must not (24/24 runs). The set is assembled from two runs on the same text of the descriptions (desc_hash above): the first was stopped after 4 complete cases, the second ran the other 20 as eight `--case` calls, because the filter knows only * and ?. The case the stop interrupted (copy-editing-source) was run again in full; its 3 earlier runs (2 passed, 1 interrupted) are not counted. cost_usd is the estimate of the CLI at API prices for all 75 runs; the CLI was signed in with a subscription. The result files do not name the model (the default of the CLI). No task cases yet, so body_hash is not recorded and gate 8 keeps its warning about them."
+    },
+    {
+      "date": "2026-11-15",
+      "cli": "2.1.325",
+      "model": null,
+      "always_on_tokens": 952,
+      "evals": {
+        "cases": 5,
+        "runs_per_case": 3,
+        "ablation": "with-without",
+        "judge_model": "sonnet",
+        "task_better": "2/5",
+        "task_worse": "0/5",
+        "scores_with_without": {
+          "task-analytics": [
+            0.92,
+            0.67
+          ],
+          "task-copywriting": [
+            0.73,
+            0.53
+          ],
+          "task-cro": [
+            0.75,
+            0.75
+          ],
+          "task-schema": [
+            1.0,
+            1.0
+          ],
+          "task-seo-audit": [
+            1.0,
+            1.0
+          ]
+        },
+        "cost_usd": 6.07
+      },
+      "note": "Task cases (evals/task-*) on the bodies of body_hash above, by `claude plugin eval packs/marketing --case 'task-*' --runs 3 --ablation with-without --judge-model sonnet --no-publish --max-cost-usd 10`: 30 agent runs (5.13 USD), none failed, then task-seo-audit again (6 runs, 0.94 USD). The first run of task-seo-audit is void: its regex grader looked for the word 301 and missed \"301s\", which five of the six answers wrote, so the case read 0.80 against 0.93; the pattern was fixed and the case run again, and the second result is the one recorded. A case is better when the mean score of the arm with the pack over 3 runs is above the arm without it; 2 of 5 is below the bar of the status active (4 of 5). The skill fired in 14 of the 15 recorded runs of the arm with the pack. Five of the eight skills have a task case (copy-editing, site-architecture and product-marketing have none). Known limits of the graders: task-cro tiers asks for test hypotheses, and with 34 leads a month both arms say a split test will not work (0 of 3 in both); task-copywriting no-unsupported-claims does not say whether arithmetic on the price is an invention; task-analytics plan-shape wants one naming pattern while the skill keeps the GA4 names. The trigger cases were not run again (desc_hash is the same; their run is the entry of 2026-11-14). A calibration run of one case with the haiku judge (0.21 USD) is not counted. The result files do not name the model of the agent runs (the default of the CLI)."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+path	class	repo	pin	upstream_path	license	sha256	upstream_blob	reviewed	patch
+LICENSES/affaan-m_everything-claude-code.txt	verbatim	affaan-m/everything-claude-code	2d515e4fc2ddef97354769812cf3f7b9ec4e5124	LICENSE	MIT	326146379f01bb137c0a5d3c54770c1aa31076705c8b88a7f6b26a460f6221b2	-	2026-11-13	-
+LICENSES/astral-sh_agent-plugins.txt	verbatim	astral-sh/agent-plugins	855418fb9ebfada49a8345a5c3ada9db2cdc2419	LICENSE-MIT	MIT	860e3d7a86b84e6a7012c7a635fc64df475cebc6cce34dfeb73a5982ec58176c	-	2026-11-13	-
+LICENSES/astral-sh_uv-docker-example.txt	verbatim	astral-sh/uv-docker-example	694c26ad90e4cee1d42f4575dc850a4ae056828b	LICENSE-MIT	MIT	860e3d7a86b84e6a7012c7a635fc64df475cebc6cce34dfeb73a5982ec58176c	-	2026-11-13	-
+LICENSES/astral-sh_uv.txt	verbatim	astral-sh/uv	e186edcdcc301faf505859807b2e8ae2cc32ab5c	LICENSE-MIT	MIT	860e3d7a86b84e6a7012c7a635fc64df475cebc6cce34dfeb73a5982ec58176c	-	2026-11-13	-
+agents/python-reviewer.md	derived	affaan-m/everything-claude-code	2d515e4fc2ddef97354769812cf3f7b9ec4e5124	agents/python-reviewer.md	MIT	-	b1b3ee6f53dfb21f1d97b70f4ba5be17a142e11f	2026-11-13	-
+agents/python-reviewer.md	derived	affaan-m/everything-claude-code	2d515e4fc2ddef97354769812cf3f7b9ec4e5124	agents/typescript-reviewer.md	MIT	-	23af98e654d07bb01c688d2c6f15e58509723d74	2026-11-13	-
+skills/python-stack/SKILL.md	derived	astral-sh/agent-plugins	855418fb9ebfada49a8345a5c3ada9db2cdc2419	plugins/astral/skills/ruff/SKILL.md	MIT	-	4f7b2298628f3a0f8d8c74dfa3dc5fc00450bc2e	2026-11-13	-
+skills/python-stack/SKILL.md	derived	astral-sh/agent-plugins	855418fb9ebfada49a8345a5c3ada9db2cdc2419	plugins/astral/skills/uv/SKILL.md	MIT	-	01a7edf98b7f853f19edbe380a1cf742d59f562e	2026-11-13	-
+skills/python-stack/references/new-project.md	derived	astral-sh/uv	e186edcdcc301faf505859807b2e8ae2cc32ab5c	docs/guides/integration/docker.md	MIT	-	09aeed85e1096e4f696aad8471c6dc869e2040f4	2026-11-13	-
+skills/python-stack/references/new-project.md	derived	astral-sh/uv	e186edcdcc301faf505859807b2e8ae2cc32ab5c	docs/guides/integration/github.md	MIT	-	b60023f457e3a91429027ed2a0935781a4436d8e	2026-11-13	-
+skills/python-stack/references/new-project.md	derived	astral-sh/uv-docker-example	694c26ad90e4cee1d42f4575dc850a4ae056828b	multistage.Dockerfile	MIT	-	67b2d3e82cb1df82d63854ee35cb42b377b71bae	2026-11-13	-

@@ -1,0 +1,23 @@
+Pack "frontend" of the library
+
+The skill "frontend-design" of this pack is derived from the skill "frontend-design" of
+anthropics/skills (https://github.com/anthropics/skills), commit
+e4bb5d960d87126ff3b3a8af1a104b7db67560ba, file skills/frontend-design/SKILL.md, licensed under
+the Apache License, Version 2.0. The license text of that skill folder travels with this pack as
+LICENSES/anthropics_skills.txt. The source repository has no NOTICE file. The license file of that
+skill folder names no copyright holder; the license file of the skill "webapp-testing" of the same
+repository reads "Copyright 2026 Anthropic, PBC.".
+
+Changes made here to skills/frontend-design/SKILL.md: the frontmatter was rewritten (a new
+description; the "license" key now names the license); the opening paragraph was reworded; the
+section "Where this applies" was added; the word "client" was replaced with "user" in one place
+and removed in one; the sentence about remembered preferences was replaced; one sentence about
+keeping notes was removed; the sentence about screenshots was narrowed; "AI-generated" became
+"generated" in two places and the remark on whose accent color #D97757 is was removed; two
+pointers were added (to the skill "frontend:motion" and to the owner's rules for UI strings); a
+closing line names the source.
+
+The skill "motion" of this pack is derived from the skills "motion-foundations", "motion-patterns"
+and "motion-advanced" of affaan-m/ECC (https://github.com/affaan-m/ECC), commit
+4adeee6732a12d1540f49a4d50a38ce8c97f9a53, licensed under the MIT License:
+LICENSES/affaan-m_ECC.txt.

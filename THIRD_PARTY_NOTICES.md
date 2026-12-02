@@ -1,6 +1,26 @@
 # Third-party notices
 
-The MIT license in [LICENSE](LICENSE) covers the files of this repo except the ones listed below: they keep their own licenses. Where they came from and what changed is also in `vendor/items.tsv`, `vendor/ecc/ECC-PIN.md` and `vendor/ecc/patches/`.
+The MIT license in [LICENSE](LICENSE) covers the files of this repo except the ones listed below: they keep their own licenses. Where they came from and what changed is also in `vendor/items.tsv`, `vendor/ecc/ECC-PIN.md` and `vendor/ecc/patches/`; for the packs of the library, in `packs/<pack>/vendor/items.tsv`.
+
+## Packs of the library (`packs/`)
+
+Some files of the packs come from other repos. `packs/<pack>/vendor/items.tsv` has a row for each such file: the source repo, the commit, the path there, the license and whether the file is a copy (`verbatim`) or was rewritten from the source (`derived`). The license text of every source travels with its pack in `packs/<pack>/LICENSES/`. A file of a pack with no row there is my own, under the MIT license of this repo.
+
+| Pack | Source | License | Copyright notice of the source |
+|---|---|---|---|
+| `devops` | https://github.com/wshobson/agents | MIT | Copyright (c) 2024 Seth Hobson |
+| `devops`, `frontend` | https://github.com/affaan-m/ECC | MIT | Copyright (c) 2026 Affaan Mustafa |
+| `frontend` | https://github.com/anthropics/skills, `skills/frontend-design` | Apache-2.0 | the license file of that skill folder names no holder |
+| `marketing` | https://github.com/coreyhaines31/marketingskills | MIT | Copyright (c) 2025 Corey Haines |
+| `mobile-expo` | https://github.com/expo/skills | MIT | Copyright (c) 2025-present 650 Industries, Inc. (aka Expo) |
+| `mobile-expo` | https://github.com/callstackincubator/agent-skills | MIT | Copyright (c) 2026 Callstack Incubator |
+| `mobile-expo` | https://github.com/callstack/react-native-testing-library | MIT | Copyright (c) 2018 Callstack and Rally Health |
+| `mobile-expo` | https://github.com/emilkowalski/skills | MIT | Copyright (c) 2026 Emil Kowalski |
+| `python` | https://github.com/affaan-m/everything-claude-code (now affaan-m/ECC) | MIT | Copyright (c) 2026 Affaan Mustafa |
+| `python` | https://github.com/astral-sh/agent-plugins, https://github.com/astral-sh/uv, https://github.com/astral-sh/uv-docker-example | MIT (the sources offer MIT or Apache-2.0; MIT is taken, text from their `LICENSE-MIT`) | Copyright (c) 2025 Astral Software Inc. |
+| `web3d` | https://github.com/CloudAI-X/threejs-skills | MIT | Copyright (c) 2026 CloudAI-X |
+
+The skill `frontend-design` of the pack `frontend` is a changed copy of an Apache-2.0 file: `packs/frontend/NOTICE` lists the changes, the file names its source in its last line, and the license text is `packs/frontend/LICENSES/anthropics_skills.txt`.
 
 ## everything-claude-code (ECC)
 

@@ -1,0 +1,15 @@
+{
+  "name": "marketing",
+  "description": "Marketing, wave 1: the product context document, page copy and copy editing, page and form CRO, the SEO audit, schema markup, site structure and analytics",
+  "version": "1.0.0",
+  "author": {"name": "claude-setup-base"},
+  "license": "MIT",
+  "metadata": {
+    "library": {
+      "domain": "marketing",
+      "status": "pilot",
+      "when": "Сайт чи лендинг продукту: контекст продукту, тексти сторінок, конверсія, SEO, розмітка schema.org, структура сайту, аналітика",
+      "keywords": ["маркетинг", "лендинг", "копірайт", "конверсія", "cro", "seo", "schema.org", "структура сайту", "аналітика", "ga4", "utm"]
+    }
+  }
+}

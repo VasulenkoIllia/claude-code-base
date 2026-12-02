@@ -24,7 +24,12 @@ run() { out=$("$@" 2>&1); rc=$?; [ -z "$SYNC_TESTS_SHOW" ] || printf '%s\n' "$ou
 has() { [[ $out == *"$1"* ]] || bad "$2: no [$1] in: $out"; }
 subj() { git -C "$DR" log -1 --format=%s; }
 count() { git -C "$DR" rev-list --count HEAD; }
-put() { mkdir -p "$(dirname "$1")" && printf '%s\n' "${2:-$RANDOM $1}" >"$1"; }
+# put <file> [content]: with no content the line carries a count of such puts, so a put over a file always changes it
+# and code() always has a change to commit. Not $RANDOM: the same number twice in a row for a file leaves git commit
+# with nothing to commit, and the hook under test never runs. The count lives in this shell: a put with no content in
+# $(...), a pipeline or a background job counts in a copy, and the next one here writes the same number again.
+nput=0
+put() { mkdir -p "$(dirname "$1")" && printf '%s\n' "${2:-$((nput += 1)) $1}" >"$1"; }
 code() { put "$1/src/app.ts"; git -C "$1" add src/app.ts; }   # a code change staged in a project
 pc() { code "$P"; run git -C "$P" commit -q -m "$1"; }       # a commit of code only in P: the docs stay outside git
 same() { cmp -s "$P/$1" "$DR/proj/$1"; }

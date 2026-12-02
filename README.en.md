@@ -11,13 +11,14 @@ A Claude Code setup for macOS: global rules, guard hooks, path-scoped rules, ski
 | `global/` | global rules, `settings.json` with hooks and permissions, `home-agents.md`, git ignore lines | `~/.claude/CLAUDE.md`, `~/.claude/settings.json`, `~/AGENTS.md`, `~/.config/git/ignore` (lines only added) |
 | `hooks/` | bash-guard (asks about or stops risky commands: data loss, skipping git hooks, a changed author, secrets in a commit), secret-guard (a secret in a prompt), commit-leaks (gitleaks in every commit, git runs it), push-allow (a push of a feature branch with no prompt), dup-guard, doc-reminder, session-hint, node-std, nvm-env, docs-sync; tests in `test-all.sh` | `~/.claude/hooks/` |
 | `rules/own/` | rules that load when Claude touches files matching their `paths:` (backend, frontend, databases, deploy, dependencies, clean code, Python, tokens, demos) | `~/.claude/rules/` |
-| `skills/` | new-project (a project from the standard: Node, pnpm, Docker), client-tz (a spec and estimate in Word), time-register (a register of session hours and estimates), 3 ECC skills | `~/.claude/skills/` |
+| `skills/` | new-project (a project from the standard: Node, pnpm, Docker), client-tz (a spec and estimate in Word), time-register (a register of session hours and estimates), library-advisor (suggests packs for a project and a task), 3 ECC skills | `~/.claude/skills/` |
 | `agents/` | reviewers: code-reviewer, security-reviewer, typescript-reviewer, react-reviewer, database-reviewer, architect (ECC), silent-failure-hunter (Anthropic) | `~/.claude/agents/` |
-| `tools/` | claude-time (session hours per project and task), claude-metrics (work metrics before and after releases) | `~/bin/` |
+| `tools/` | claude-time (session hours per project and task), claude-metrics (work metrics before and after releases), claude-pack (the packs of the library in a project) | `~/bin/` |
+| `packs/` | the packs library: six sets of skills, one per domain (Python, web UI on React, an Expo app, marketing of a site, server and deploy, 3D on the web); off until a project enables its own | `~/.claude/packs/` |
 | `vendor/ecc/` | where each ECC skill and agent came from, local changes (`patches/`) | `ECC-PIN.md` in `~/.claude/` |
 | `scripts/`, `tests/` | install, rollback, doctor, verify, snapshots, project-doctor; tests and gates | not installed |
 
-The header of each hook, script and tool says what it does. The list of managed files comes from the repo layout (`scripts/lib.sh`, `managed_items`). Install leaves the rest of `~/.claude` alone: plugins, `~/.claude.json`, transcripts, memory, your own skills, agents and rules under other names. Install neither looks for nor touches your projects: rules, hooks, agents and skills work globally, in a session in any folder. Only claude-time, claude-metrics, the project checks of doctor (another folder: `PROJECTS_DIR`) and docs-sync, once you connect it, read the projects folder `~/WebstormProjects`.
+The header of each hook, script and tool says what it does. The list of managed files comes from the repo layout (`scripts/lib.sh`, `managed_items`). Install leaves the rest of `~/.claude` alone: plugins, `~/.claude.json`, transcripts, memory, your own skills, agents and rules under other names. Install neither looks for nor touches your projects: rules, hooks, agents and skills work globally, in a session in any folder. Only claude-time, claude-metrics, the project checks of doctor (another folder: `PROJECTS_DIR`) and docs-sync, once you connect it, read the projects folder `~/WebstormProjects`. A pack is enabled in a project by claude-pack: one key in `.claude/settings.local.json` of that project (section "Packs of the library").
 
 ## Requirements
 
@@ -141,7 +142,7 @@ What changed: [CHANGELOG.md](CHANGELOG.md) (in Ukrainian). If the plan shows no 
 
 From the lightest to the heaviest. The terminal commands work without Claude too. A ready prompt: "Rollback" above.
 
-1. **Something behaves oddly after an update:** in the repo folder `bash scripts/rollback.sh <previous tag>` (a `--dry-run` first if you like), then restart every session. It does not stop on drift (a changed file stays in the snapshot) or on verify warnings of an old tag under newer shellcheck or gitleaks; the hook tests still apply.
+1. **Something behaves oddly after an update:** in the repo folder `bash scripts/rollback.sh <previous tag>` (a `--dry-run` first if you like), then restart every session. A rollback to a tag before v2026.12.1 removes the packs: projects that enable a pack start without it and say nothing, so turn the packs off in those projects (`doctor.sh --live` names them). It does not stop on drift (a changed file stays in the snapshot) or on verify warnings of an old tag under newer shellcheck or gitleaks; the hook tests still apply.
 2. **Claude cannot run any command** (bash-guard stops everything or broke): in the chat ask it to "remove the `hooks` key from `~/.claude/settings.json` with the Edit tool", open a new session and do step 1. If bash-guard asks about every command with the reason «вхід хука не прочитано» or «хук зупинився» (hook input not read, hook stopped), the commands run after a "yes", and the cause is in `~/.claude/logs/bash-guard.err`.
 3. **`rollback.sh` failed:** restore a snapshot. `install.sh` takes one before every install, and the `restore.sh` in it works even without the repo:
 
@@ -198,9 +199,50 @@ If your projects keep docs outside git (`docs/` or `_internal/` in `.gitignore`,
 
 After that it runs by itself. Docs changed without a commit: `~/.claude/hooks/docs-sync.sh sync <folder>`; disconnect: `disconnect <folder>`; state: the `docs repo:` lines of `doctor.sh --live`. `/new-project` connects a new project itself.
 
+## Packs of the library (claude-pack)
+
+A pack is a set of skills for one domain. After install every pack is in `~/.claude/packs`, but off: a session pays nothing for them until a project enables its own. A project holds up to three packs.
+
+| Pack | When to enable | What is inside |
+|---|---|---|
+| `python` | a project with Python code | the reviewer `python:python-reviewer`, the stack on uv, ruff and pyright, tests on pytest |
+| `frontend` | web UI on React (Vite or Next.js) | the design of a page that comes with no mockup, animation with Motion |
+| `mobile-expo` | an app on Expo or React Native | navigation, native UI, animation, builds and store releases with EAS, updates, tests; the remote Expo MCP server |
+| `marketing` | the site or landing page of a product | product context, copy, conversion, SEO, schema.org, site structure, analytics |
+| `devops` | server and delivery | a security audit of a server and Docker, CI in GitHub Actions and GitLab CI, a release with health checks and a rollback |
+| `web3d` | a 3D scene on the web with three.js or React Three Fiber | scene, models, lights and materials, interaction, performance, React Three Fiber |
+
+The full list of skills, the status and the cost of each pack: `packs/CATALOG.md` in the repo, or `~/bin/claude-pack list` and `info <pack>`.
+
+How to enable a pack in a project:
+
+1. The simplest way is to ask Claude in a session of the project which packs to enable: «що підключити з бібліотеки?» (the trigger phrases of the skill are Ukrainian). The skill `library-advisor` looks at the files of the project and at the task, names the packs, their cost in tokens and what it needs from you. Enabling goes through one permission prompt: it shows the proposal and the command.
+2. Or by hand, in the project folder:
+
+   ```bash
+   ~/bin/claude-pack list
+   ```
+
+   ```bash
+   ~/bin/claude-pack enable python
+   ```
+
+3. Then `/reload-plugins` in an open session, or a new session. The skills of a pack are named `<pack>:<skill>`.
+
+To turn a pack off: `~/bin/claude-pack disable <pack>`. What a pack holds and what it costs in every session of the project: `~/bin/claude-pack info <pack>`. `enable` writes one key into `.claude/settings.local.json` of the project (a file outside git) and touches nothing else there. Do not run `claude plugin install` for a pack: it copies the pack into a cache, and the base does not see that copy.
+
+Claude also proposes a pack by itself: at the start of a new session, when the files of the project match a pack (for example `pyproject.toml`, or `expo` in `package.json`), and when the task is of a domain that has a pack. Nothing is enabled without your yes in the permission prompt. A refusal is recorded, and that pack is not proposed again until you name it yourself.
+
+Good to know:
+
+- `~/bin/claude-pack list` shows the status of a pack. `pilot`: its skills are checked to fire on their tasks, but it has seen little use in working projects yet. `active`: it also passed the check on tasks.
+- `mobile-expo` carries the remote Expo MCP server (`https://mcp.expo.dev/mcp`). In a project with this pack every session calls that host. The tools of the server appear only after you sign in with your Expo account (`/mcp` in a session). A pack carries no permissions: the actions of the server that run, publish or cost something are held back only by the text of the skill `expo-overview`. In auto mode, watch what Claude calls.
+- I took some files of the packs from open repos unchanged and rewrote the rest for my rules. The source, the commit and the license of each such file: `packs/<pack>/vendor/items.tsv`; the license texts: `packs/<pack>/LICENSES/`.
+- Do not edit the files in `~/.claude/packs`: `claude-pack enable` refuses a pack that differs from the installed one. Make your changes in your own copy of the base ([docs/FORK.md](docs/FORK.md)).
+
 ## Checking the sources (sources-check)
 
-I took some of the skills and agents from ECC and from the Anthropic plugins. Where each such file came from, and from which commit, is recorded in `vendor/items.tsv`. What changed in those repos since those commits, the check shows. It only reads, and it no longer needs a clone of ECC:
+I took some of the skills and agents from ECC and from the Anthropic plugins. The packs come from several more open repos. Where each such file came from, and from which commit, is recorded in `vendor/items.tsv`, and for the packs in `packs/<pack>/vendor/items.tsv`. What changed in those repos since those commits, the check shows. It only reads, and it no longer needs a clone of ECC:
 
 ```bash
 cd ~/claude-code-base && python3 -I -B scripts/sources-check.py
@@ -231,4 +273,4 @@ Issues and pull requests are welcome as proposals: I carry a change over into my
 
 ## License
 
-MIT ([LICENSE](LICENSE)). The ECC skills and agents and silent-failure-hunter keep their own licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT ([LICENSE](LICENSE)). The ECC skills and agents, silent-failure-hunter and the files of the packs taken from other repos keep their own licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

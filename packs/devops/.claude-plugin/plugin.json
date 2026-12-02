@@ -1,0 +1,15 @@
+{
+  "name": "devops",
+  "description": "Server and delivery: a security audit of a Linux server, Docker on it and the infra files of a repo, built on known scanners; CI pipelines in GitHub Actions and GitLab CI; the release path to production with health checks and a rollback, Docker Compose on one server first",
+  "version": "1.0.0",
+  "author": {"name": "claude-setup-base"},
+  "license": "MIT",
+  "metadata": {
+    "library": {
+      "domain": "devops",
+      "status": "pilot",
+      "when": "Сервер і доставка: аудит безпеки сервера й Docker, CI в GitHub Actions чи GitLab CI, викладка на прод з перевіркою і відкатом",
+      "keywords": ["devops", "сервер", "vps", "аудит сервера", "hardening", "ci", "cd", "github actions", "gitlab ci", "пайплайн", "деплой", "викладка", "відкат", "terraform", "ansible"]
+    }
+  }
+}

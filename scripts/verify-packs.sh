@@ -2,8 +2,8 @@
 # files (split off for size). Sourced by verify.sh in the root of the tree under test: it uses ok, fail and details and
 # the staged copy STAGE of that script.
 
-# 22. The packs library (ADR-007), all of it optional: a tree without packs/ (a tag up to v2026.11.32, the public
-# version) passes. With packs/: scripts/catalog.py --check (the generated catalog equals a fresh generation; names and
+# 22. The packs library (ADR-007), all of it optional: a tree without packs/ (a tag up to v2026.11.32, a public one
+# up to v2026.11.53) passes. With packs/: scripts/catalog.py --check (the generated catalog equals a fresh generation; names and
 # layout, frontmatter and budget of every pack: own code, as claude plugin validate does not look at these),
 # managed_items of scripts/lib.sh takes every pack as an item of its own and the catalog as three files, and
 # settings.json registers the catalog `library` at ~/.claude/packs. With tools/claude-pack.py: it is a managed item, and
@@ -88,7 +88,7 @@ fi
 
 # 25. The packs column of project-doctor.sh on a made-up home and project folders (tests/project-doctor-pack-test.py,
 # offline): with a catalog the column, the flags PACK?<pack>, PACK-UNREAD, PACK-SKIPPED and PACK-ERR and the count; with
-# no catalog (the public version) no word of the packs
+# no catalog (a home before the library) no word of the packs
 if [ -f tools/claude-pack.py ] && [ -f scripts/project-doctor.sh ]; then
   if [ ! -f tests/project-doctor-pack-test.py ]; then
     fail "project-doctor: tests/project-doctor-pack-test.py is missing"

@@ -191,7 +191,7 @@ def check_trees(t, env, gh_root, root, tree):
     core_only = bad_tree(t, root, 'core-only', lambda s: s)
     shutil.rmtree(os.path.join(core_only, 'packs'))
     rc, out, err = t.run(env, '--tree', core_only)
-    t.case('tree: a tree with no packs (the public version) checks the core, exit 0',
+    t.case('tree: a tree with no packs (a tag before the library) checks the core, exit 0',
            rc == 0 and out.startswith('sources: 1, by 2 row(s) of items.tsv (core)\n') and 'summary: 1 source(s) checked' in out, (rc, out, err))
     t.calls(gh_root)
 

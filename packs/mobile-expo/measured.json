@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "always_on_tokens": 989,
+  "desc_hash": "8cf3ff83799f1bab181da1b1f9414c27bce9dba6017db1f1e6f066b0e6704b5b",
+  "evals": {
+    "ran": "2026-11-15",
+    "trigger_pass": "27/27"
+  },
+  "history": [
+    {
+      "date": "2026-11-15",
+      "cli": "2.1.325",
+      "model": "claude-fable-5-2",
+      "always_on_tokens": 989,
+      "evals": {
+        "cases": 27,
+        "runs_per_case": 1,
+        "ablation": "none",
+        "trigger_pass": "27/27",
+        "runs_passed": "27/27",
+        "cost_usd": 8.33
+      },
+      "note": "Always-on from `claude --plugin-dir packs/mobile-expo plugin details mobile-expo`. Trigger cases only, by `claude plugin eval packs/mobile-expo --runs 1 --ablation none --no-publish --trust-plugin --max-cost-usd 10 --model claude-fable-5-2`: 18 cases that must fire and 9 near requests that must stay silent, one run each, all right. The plan was 3 runs per case; a run costs 0.2 to 0.35 USD on this model, so 81 runs do not fit the owner's ceiling of 10 USD per run of the set: runs 2 and 3 wait for the owner's word. Two price probes before it (the 3 cases of eas-update, 4 runs, 0.99 USD, all right) are not counted here. opus was not measured. The MCP server of the pack does not start in evals. No task cases yet, so body_hash is not recorded and gate 8 keeps its warning about them."
+    },
+    {
+      "date": "2026-11-15",
+      "cli": "2.1.325",
+      "model": "claude-fable-5-2",
+      "always_on_tokens": 989,
+      "evals": {
+        "cases": 27,
+        "runs_per_case": 2,
+        "ablation": "none",
+        "trigger_pass": "27/27",
+        "runs_passed": "52/52",
+        "cost_usd": 19.0
+      },
+      "note": "Passes 2 and 3 of the trigger cases, on the owner's word of 2026-11-15, each by the command of the first entry (`--runs 1`, `--max-cost-usd 10`), on the same descriptions (desc_hash above). Pass 2: 27 cases of 27, 8.77 USD. Pass 3 stopped at the cost ceiling after 25 cases (10.23 USD, the result is partial), all 25 right; react-native-testing-not and react-native-testing-uk did not run in it. With the first entry: 79 runs, all right (53 runs of the 18 cases that must fire, 26 runs of the 9 near requests); 25 cases have 3 runs, those two have 2. Their third run waits for the owner's word. All trigger runs with the two price probes: 83 runs, 28.32 USD."
+    },
+    {
+      "date": "2026-11-15",
+      "cli": "2.1.325",
+      "model": "claude-fable-5-2",
+      "always_on_tokens": 989,
+      "evals": {
+        "cases": 2,
+        "runs_per_case": 1,
+        "ablation": "none",
+        "trigger_pass": "2/2",
+        "runs_passed": "2/2",
+        "cost_usd": 0.41
+      },
+      "note": "The third run of react-native-testing-not and react-native-testing-uk, on the owner's word of 2026-11-15: each case by `--case <name> --runs 1 --max-cost-usd 1` with the other arguments of the first entry, on the same descriptions; both right. With the two entries above every one of the 27 cases has 3 runs: 81 runs, all right (54 runs of the 18 cases that must fire, 27 runs of the 9 near requests), 27.75 USD; with the two price probes 85 runs, 28.73 USD."
+    }
+  ]
+}

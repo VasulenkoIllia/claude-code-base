@@ -1,0 +1,45 @@
+{
+  "name": "library",
+  "description": "Packs of the base: optional skills and agents for a project, off until the project enables one",
+  "owner": {
+    "name": "claude-setup-base"
+  },
+  "plugins": [
+    {
+      "name": "devops",
+      "source": "./devops",
+      "description": "Server and delivery: a security audit of a Linux server, Docker on it and the infra files of a repo, built on known scanners; CI pipelines in GitHub Actions and GitLab CI; the release path to production with health checks and a rollback, Docker Compose on one server first",
+      "defaultEnabled": false
+    },
+    {
+      "name": "frontend",
+      "source": "./frontend",
+      "description": "Web UI on React: the design direction of a page or a screen that comes with no design, and UI animation with the Motion library (tokens, patterns, gestures, reduced motion, server rendering)",
+      "defaultEnabled": false
+    },
+    {
+      "name": "marketing",
+      "source": "./marketing",
+      "description": "Marketing, wave 1: the product context document, page copy and copy editing, page and form CRO, the SEO audit, schema markup, site structure and analytics",
+      "defaultEnabled": false
+    },
+    {
+      "name": "mobile-expo",
+      "source": "./mobile-expo",
+      "description": "Mobile apps on Expo and React Native: the router of the pack and shared rules, navigation, native UI, animation, builds and store releases with EAS, OTA updates, SDK upgrades, a web app turned native, component tests; the remote Expo MCP server",
+      "defaultEnabled": false
+    },
+    {
+      "name": "python",
+      "source": "./python",
+      "description": "Python: a language reviewer, the stack rules (uv, ruff, pyright, pytest) and the test rules for a project with Python code",
+      "defaultEnabled": false
+    },
+    {
+      "name": "web3d",
+      "source": "./web3d",
+      "description": "3D on the web with three.js and React Three Fiber: scene setup, loading models and textures, lights, shadows and materials, picking and camera controls, performance, React components on fiber and drei",
+      "defaultEnabled": false
+    }
+  ]
+}

@@ -43,6 +43,7 @@ What the type brings comes from the standard as it is. Everything else goes into
 - In the catalog, only what projects have already needed: `--module pgvector`, vectors in the same Postgres (image `pgvector/pgvector`, a first migration with `CREATE EXTENSION`; needs Postgres + Prisma; the alternative to name is a separate vector DB); `--module budget`, a spending limit on paid APIs such as LLM or embeddings (`src/budget.ts`, `PAID_API_BUDGET_USD`).
 - Not in the catalog: stays out of the scaffold, becomes a later task with a record in `docs/decisions.md`.
 - No type fits (mobile app, CMS site, n8n, desktop app): the passport says so and names the closest; no scaffold without the owner's word. A mobile or desktop app: first read `~/.claude/skills/new-project/stack-mobile.md`, the stack from the requirements for «Рекомендую» and «Нестандартне».
+- Python, a service of its own or a part next to a type above: not in the standard yet, the scaffold creates none of it; the passport names it in «Нестандартне». Next to a type above: Creation runs for that type as usual, the Python part is a later task. A service of its own: no Creation, so this skill gives no card, docs, STATUS or docs-sync yet; say so in the passport («Тека», «Документи») and in the summary. The Python code is built only after the owner's word, with the pack `python`: `~/bin/claude-pack enable python` in the project folder (it asks the owner), then stop and ask the owner for `/reload-plugins` or a new session; there the skill `python:python-stack` leads by the checklist of its `references/new-project.md`. `~/bin/claude-pack list` without `python`: say so, the Python part stays in «Нестандартне» as a later task.
 
 ## 3. Quiz: forks only
 Only after the owner's answer to the passport. `Так, далі` confirms the passport and closes no fork: a recommendation with a sensible alternative still goes to the quiz. `Змінити` without details: ask what to change. An answer here or in the quiz that differs from the passport wins: name the change in one line. No fork left open and no `ide` question: no quiz, on to section 4.
@@ -66,6 +67,7 @@ Usual forks, texts verbatim; the option in `` is the label, after the colon its 
 - `new`: Creation.
 - `ide`, «Так, перенести»: `python3 -I ~/.claude/skills/new-project/scaffold.py . --move-ide`, then Creation. It refuses anything but a template and deletes nothing; keep its backup path for the summary. «Ні»: stop.
 - `existing`: Adoption, never Creation.
+- Packs of the library, after Creation step 10 or Adoption step 4: call the skill `library-advisor` and follow it; the confirmed passport stands for the card. The summary gets a line «Паки: <увімкнено | відмовлено | не пропонувались | радник не відповів: причина>».
 
 ## Creation
 Node 26: the nvm-env hook takes effect only in the next session, so start every Bash command of this section with `export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh" --no-use && nvm use 26 >/dev/null &&`. No Node 26: ask before `nvm install 26`; no `pnpm` with it: ask before `npm install --global --allow-scripts=pnpm pnpm@<pnpm of versions.json>` (Node 26 ships no corepack).

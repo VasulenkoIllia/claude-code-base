@@ -10,3 +10,4 @@ The project takes precedence. New and changed code only: don't rewrite or audit 
 - Async: nothing blocking in `async def` (`requests`, `time.sleep`, a sync DB driver): the async client, `asyncio.sleep`, `asyncio.to_thread`; heavy CPU in a process pool. Await every coroutine; keep the task of `create_task` and handle its error; `gather` over an input-sized list under a semaphore; don't swallow `CancelledError`.
 - No mutable default argument (`def f(x=[])`): `None`, create inside. No module-level mutable state shared between requests or tasks. Datetimes timezone-aware; money `Decimal` or integer minor units, never `float`.
 - SQL values only as bound parameters, never by string formatting (f-string, `%`, `.format()`).
+- Non-Light change in `.py`: also the reviewer `python:python-reviewer` (it stands where typescript-reviewer does; the limit of 4 stays), when the agent list has it: the pack `python` is on in the project.

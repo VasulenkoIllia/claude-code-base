@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "always_on_tokens": 272,
+  "desc_hash": "a18cefdd4eca820154557d66bb217a5d40a4ce0123513a94b907f10bb766c9e4",
+  "evals": {"ran": "2026-11-22", "trigger_pass": "7/8"},
+  "history": [
+    {
+      "date": "2026-11-22",
+      "cli": "2.1.307",
+      "always_on_tokens": 260,
+      "note": "Always-on from `claude --plugin-dir packs/frontend plugin details frontend` (frontend-design about 140, motion about 130). No eval has run yet on this text: 8 trigger cases are written (4 per skill), desc_hash and body_hash are not recorded."
+    },
+    {
+      "date": "2026-11-22",
+      "cli": "2.1.307",
+      "model": "claude-fable-5-2",
+      "always_on_tokens": 260,
+      "evals": {"cases": 8, "runs_per_case": 3, "ablation": "none", "trigger_pass": "7/8", "runs_passed": "21/24", "cost_usd": 2.61},
+      "note": "Trigger cases on the first descriptions (659 characters), on the owner's word of 2026-11-22 (8 x 3, ceiling 7.5 USD): `claude plugin eval packs/frontend --runs 3 --ablation none --no-publish --trust-plugin --max-cost-usd 6.8 --model claude-fable-5-2`. frontend-design: 9 runs of 9 fired, the near request 0 of 3. motion: 9 of 9 fired, but the near request motion-not (Expo with Reanimated) called frontend:motion in 3 runs of 3. Before it: a price probe (motion-uk, 1 run, 0.25 USD) and a first pass that was stopped by hand after one case (frontend-design-en, 3 runs, 0.58 USD): with 4 turns the model called the skill in the first seconds and then thought about the design past the 300 s timeout, and the tokens of a cut turn are not in the reported price. So the three cases frontend-design-uk, -en and -task have `max_turns: 1` (a stricter form: the skill has to be called in the first turn; `make_evals.py --check` names them `review`); a probe of that form: 1 run, 0.05 USD."
+    },
+    {
+      "date": "2026-11-22",
+      "cli": "2.1.307",
+      "model": "claude-fable-5-2",
+      "always_on_tokens": 272,
+      "evals": {"cases": 8, "runs_per_case": 3, "ablation": "none", "trigger_pass": "7/8", "runs_passed": "21/24", "cost_usd": 2.73},
+      "note": "The same set on the descriptions of desc_hash above (690 characters), on the owner's word of 2026-11-22 (fix the description of motion and run again, ceiling 3.5 USD, one attempt): the description of motion now says 'Web only: never for React Native, Expo or Reanimated' right after its first sentence. The command of the entry above with `--max-cost-usd 3.5`. The result did not change: 18 runs of 18 fired on the 6 cases that must fire, frontend-design-not 0 of 3, motion-not 3 of 3 again. Known limit, no further attempt: in a home with no other animation skill (the run has no mobile-expo pack) the model loads motion on a React Native request; the body of the skill now names React Native as out of scope. Not measured: opus, task cases (body_hash is not recorded), the border between the two skills of the pack. All eval runs of the pack with the probes and the stopped pass: 53 runs, 6.22 USD by the report of the CLI. Always-on from `plugin details`: about 272 tokens."
+    }
+  ]
+}

@@ -34,6 +34,7 @@ Installed in the project, natively, only with the owner's OK and in a session of
 | Swift, SwiftUI | the MCP of Xcode (26.3 and newer) |
 | Tauri, Electron | none known |
 
+Expo and React Native have a pack of the base instead, `mobile-expo` (9 skills and the remote Expo MCP server): the advisor proposes it by `package.json` or `eas.json`; before those files exist propose it by the task the way the skill `library-advisor` does (its cost in every session, the host its server calls and the Expo sign-in that is the owner's, all named first), then `~/bin/claude-pack enable mobile-expo` asks the owner. With the pack on, the plugins of `expo/skills` are not installed as well (the same skills twice). A pack for another stack is built when a real project chooses that stack: say so, don't promise it.
 
 ## 4. In the passport
 - «Рекомендую»: the stack and the row of the matrix that chose it, in the owner's words.

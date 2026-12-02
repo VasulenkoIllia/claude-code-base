@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "always_on_tokens": 510,
+  "desc_hash": "262274766b36ee123cb8afe59a2300dd34f61e4cbca927d8841fb3ef8dea7ee0",
+  "evals": {"ran": "2026-11-22", "trigger_pass": "12/12"},
+  "history": [
+    {
+      "date": "2026-11-22",
+      "cli": "2.1.307",
+      "always_on_tokens": 510,
+      "note": "Always-on from `claude --plugin-dir packs/devops plugin details devops` (deploy-pipeline about 180, server-audit about 170, ci-pipeline about 160). No eval has run yet on this text: 12 trigger cases are written (4 per skill), desc_hash and body_hash are not recorded."
+    },
+    {
+      "date": "2026-11-22",
+      "cli": "2.1.307",
+      "model": "claude-fable-5-2",
+      "always_on_tokens": 510,
+      "evals": {"cases": 12, "runs_per_case": 3, "ablation": "none", "trigger_pass": "12/12", "runs_passed": "36/36", "cost_usd": 1.87},
+      "note": "Trigger cases on the descriptions of desc_hash above (1 326 characters), on the owner's word of 2026-11-22 (the 9 cases that must fire with one turn, the 3 near ones with four, 12 x 3, ceiling 5 USD): `claude plugin eval packs/devops --runs 3 --ablation none --no-publish --trust-plugin --max-cost-usd 5 --model claude-fable-5-2`. Every skill fired in 9 runs of 9 on its three requests (a Ukrainian one, an English one, one that describes the task without naming the skill); the three near requests (an API endpoint named audit-log, a failing unit test, release notes) called no skill of the pack in 9 runs of 9. Before it one price probe in the 4-turn form (deploy-pipeline-en, 1 run, 0.26 USD, 31 s, fired): no timeout risk, the one-turn form was chosen for the price. `max_turns: 1` is the stricter form (the skill has to be called in the first turn; `make_evals.py --check` names these 9 cases `review`). All eval runs of the pack with the probe: 37 runs, 2.13 USD by the report of the CLI. Not measured: opus, task cases (body_hash is not recorded), the border between the three skills of the pack, a home that has other skills (the run is in an empty home: the upper bound)."
+    }
+  ]
+}

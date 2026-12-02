@@ -1,0 +1,7 @@
+path	class	repo	pin	upstream_path	license	sha256	upstream_blob	reviewed	patch
+LICENSES/affaan-m_ECC.txt	verbatim	affaan-m/ECC	4adeee6732a12d1540f49a4d50a38ce8c97f9a53	LICENSE	MIT	326146379f01bb137c0a5d3c54770c1aa31076705c8b88a7f6b26a460f6221b2	-	2026-11-22	-
+LICENSES/anthropics_skills.txt	verbatim	anthropics/skills	e4bb5d960d87126ff3b3a8af1a104b7db67560ba	skills/frontend-design/LICENSE.txt	Apache-2.0	0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594	-	2026-11-22	-
+skills/frontend-design/SKILL.md	derived	anthropics/skills	e4bb5d960d87126ff3b3a8af1a104b7db67560ba	skills/frontend-design/SKILL.md	Apache-2.0	9fe7b0c04879ee2e7dc4d32a916a5847598cabcacf30bbd51f0c482aa3442edd	a5333457c414d20d625f307df945842c0952ecc3	2026-11-22	-
+skills/motion/SKILL.md	derived	affaan-m/ECC	4adeee6732a12d1540f49a4d50a38ce8c97f9a53	skills/motion-foundations/SKILL.md	MIT	2a71ea7001a08bcb942fc688365ab1cf7096f0740d4230a52c89c0f70e867505	63b866247e97f6d82eb421ed39b3e4f484b21101	2026-11-22	-
+skills/motion/references/advanced.md	derived	affaan-m/ECC	4adeee6732a12d1540f49a4d50a38ce8c97f9a53	skills/motion-advanced/SKILL.md	MIT	66df1c8d1065ae21d4f476d53bf5854bf9fc3c0f2c99bfeba50a8d52c3999ea0	607b2228cdabc87a18c06e28521a245c2f60c2c2	2026-11-22	-
+skills/motion/references/patterns.md	derived	affaan-m/ECC	4adeee6732a12d1540f49a4d50a38ce8c97f9a53	skills/motion-patterns/SKILL.md	MIT	0358d32970ed4b1ed0c99a2dd58e03f54f60d8c4a224cd0065ecad8441abcbc9	d786e47adf4a8c9a1342f59383f8e7f963c61b1d	2026-11-22	-

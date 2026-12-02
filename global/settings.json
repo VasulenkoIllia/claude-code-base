@@ -6,6 +6,14 @@
     "sessionUrl": false
   },
   "cleanupPeriodDays": 180,
+  "extraKnownMarketplaces": {
+    "library": {
+      "source": {
+        "source": "directory",
+        "path": "~/.claude/packs"
+      }
+    }
+  },
   "env": {
     "BASH_DEFAULT_TIMEOUT_MS": "300000",
     "GIT_CONFIG_COUNT": "2",
@@ -62,7 +70,12 @@
       "Bash(~/bin/claude-metrics)",
       "Bash(~/bin/claude-metrics:*)",
       "Bash(~/bin/claude-time --add:*)",
-      "Bash(~/bin/claude-time --split-done:*)"
+      "Bash(~/bin/claude-time --split-done:*)",
+      "Bash(~/bin/claude-pack list)",
+      "Bash(~/bin/claude-pack list:*)",
+      "Bash(~/bin/claude-pack info:*)",
+      "Bash(~/bin/claude-pack suggest)",
+      "Bash(~/bin/claude-pack suggest:*)"
     ],
     "ask": [
       "Bash(git push:*)",
@@ -95,7 +108,10 @@
       "Write(~/.claude/ECC-PIN.md)",
       "Edit(~/bin/**)",
       "Write(~/bin/**)",
-      "Bash(*claude-time*--ho*)"
+      "Edit(~/.claude/packs/**)",
+      "Write(~/.claude/packs/**)",
+      "Bash(*claude-time*--ho*)",
+      "Bash(*claude-pack*enable*)"
     ],
     "deny": [
       "Bash(git push --force:*)",

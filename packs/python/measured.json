@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "always_on_tokens": 206,
+  "desc_hash": "8501d8d395823e0197438d78bb753daa8b18e05c3177e8b37df0ea04ef0a3741",
+  "body_hash": "28c264a36ca782c25e3bd5d64c2212bec5a213b0ab531360850de95392bc9bef",
+  "evals": {
+    "ran": "2026-11-15",
+    "trigger_pass": "6/6",
+    "task_better": "4/5"
+  },
+  "history": [
+    {
+      "date": "2026-11-13",
+      "cli": "2.1.321",
+      "model": null,
+      "always_on_tokens": 206,
+      "evals": {
+        "cases": 6,
+        "runs_per_case": 3,
+        "ablation": "none",
+        "trigger_pass": "6/6",
+        "runs_passed": "18/18",
+        "cost_usd": 1.65
+      },
+      "note": "Always-on from `claude --plugin-dir packs/python plugin details python`. Trigger cases only, by `claude plugin eval packs/python --runs 3 --ablation none --no-publish`; the result file does not name the model (the default of the CLI). No task cases yet, so body_hash is not recorded and gate 8 keeps its warning about them."
+    },
+    {
+      "date": "2026-11-15",
+      "cli": "2.1.325",
+      "model": null,
+      "always_on_tokens": 206,
+      "evals": {
+        "cases": 5,
+        "runs_per_case": 3,
+        "ablation": "with-without",
+        "judge_model": "sonnet",
+        "task_better": "4/5",
+        "task_worse": "0/5",
+        "scores_with_without": {
+          "task-stack-ci": [1.0, 0.8],
+          "task-stack-dependency": [1.0, 1.0],
+          "task-stack-pyproject": [1.0, 0.83],
+          "task-tests-http": [1.0, 0.87],
+          "task-tests-parser": [1.0, 0.4]
+        },
+        "cost_usd": 5.43
+      },
+      "note": "Task cases (evals/task-*) on the bodies of body_hash above, by `claude plugin eval packs/python --case 'task-*' --runs 3 --ablation with-without --judge-model sonnet --no-publish --max-cost-usd 10`: 30 agent runs, none failed. A case is better when the mean score of the arm with the pack over 3 runs is above the arm without it; the skill fired in 15 of 15 runs of the arm with the pack. The trigger cases were not run again (desc_hash is the same; their run is the entry of 2026-11-13). The rubrics follow the text of the skills, so the score is how well an answer meets the standard of the pack: one grader (pyright in strict mode) fails a correct mypy setup. The agent python-reviewer has no task case. A calibration run of one case with the haiku judge (0.32 USD) is not counted: haiku failed a correct answer, so the judge is sonnet. The result file does not name the model of the agent runs (the default of the CLI)."
+    }
+  ]
+}

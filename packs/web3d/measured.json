@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "always_on_tokens": 935,
+  "desc_hash": "c39f6fe6835a560408c861fac8f52a77b7dcc64f107e4016a49cd6609e98a422",
+  "evals": {"ran": "2026-11-22", "trigger_pass": "24/24"},
+  "history": [
+    {
+      "date": "2026-11-22",
+      "cli": "2.1.307",
+      "always_on_tokens": 935,
+      "note": "Always-on from `claude --plugin-dir packs/web3d plugin details web3d` (about 160 per skill, threejs-lighting about 150; on-invoke about 9k to 12.6k tokens per skill). No eval has run yet on this text: 24 trigger cases are written (4 per skill), desc_hash and body_hash are not recorded."
+    },
+    {
+      "date": "2026-11-22",
+      "cli": "2.1.307",
+      "model": "claude-fable-5-2",
+      "always_on_tokens": 935,
+      "evals": {"cases": 24, "runs_per_case": 3, "ablation": "none", "trigger_pass": "24/24", "runs_passed": "72/72", "cost_usd": 4.89},
+      "note": "Trigger cases on the descriptions of desc_hash above (2 240 characters), after the review and its delta round, on the owner's word of 2026-11-22 (the 18 cases that must fire with one turn, the 6 near ones with four, 24 x 3, ceiling 6 USD): `claude plugin eval packs/web3d --runs 3 --ablation none --no-publish --trust-plugin --max-cost-usd 6 --model claude-fable-5-2`. Every skill fired in 9 runs of 9 on its three requests (a Ukrainian one, an English one, one that describes the task without naming three.js or the skill); the six near requests from other work (a backend endpoint POST /scenes, a Node script that downloads .glb files from S3, a CSS dark theme with box-shadow, drag of table rows in React, a slow Next.js page, a Recharts line chart) called no skill of the pack in 18 runs of 18. Before it one price probe in the 4-turn form (threejs-react-three-fiber-task, the heaviest skill, 1 run, 0.24 USD, 13 s, fired): no timeout risk, the full 4-turn form would have cost about 13 USD, so the one-turn form was chosen for the price. `max_turns: 1` is the stricter form (the skill has to be called in the first turn; `make_evals.py --check` names these 18 cases `review`). All eval runs of the pack with the probe: 73 runs, 5.13 USD by the report of the CLI. On-invoke after the review edits: about 9.8k to 14.3k tokens per skill. Not measured: opus, task cases (body_hash is not recorded), the border between the six skills of the pack, the border with frontend:motion and frontend:frontend-design, a home that has other skills (the run is in an empty home: the upper bound)."
+    }
+  ]
+}

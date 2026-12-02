@@ -1,0 +1,19 @@
+{
+  "name": "frontend",
+  "description": "Web UI on React: the design direction of a page or a screen that comes with no design, and UI animation with the Motion library (tokens, patterns, gestures, reduced motion, server rendering)",
+  "version": "1.0.0",
+  "author": {"name": "claude-setup-base"},
+  "license": "Apache-2.0 AND MIT",
+  "metadata": {
+    "library": {
+      "domain": "frontend",
+      "status": "pilot",
+      "when": "Веб-інтерфейс на React (Vite чи Next.js): дизайн сторінки чи екрана без макета, анімації на Motion",
+      "keywords": ["frontend", "react", "next.js", "vite", "інтерфейс", "дизайн", "лендинг", "ui", "анімація", "motion", "framer-motion"],
+      "signals": {
+        "manifestDeps": [{"file": "package.json", "pattern": "(?s)\\A(?=.*\"react\"\\s*:)(?=.*\"(vite|next)\"\\s*:)"}]
+      },
+      "card": {"types": ["fullstack"], "ui": ["A", "B"]}
+    }
+  }
+}

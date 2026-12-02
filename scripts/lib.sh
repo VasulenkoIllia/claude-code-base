@@ -357,7 +357,7 @@ managed_items() {
   fi
   printf '7\tfile\ttools/time-register.py\tBIN_DIR/claude-time\n'
   printf '7\tfile\ttools/claude-metrics.py\tBIN_DIR/claude-metrics\n'
-  # the packs library (ADR-007), all of it optional: tags up to v2026.11.32 and the public tree have none, and this
+  # the packs library (ADR-007), all of it optional: tags up to v2026.11.32 (the public ones up to v2026.11.53) have none, and this
   # lib.sh still installs them (rolls back to them). One dir item per pack, so a pack that comes or goes is a plan
   # item of its own; the generated catalog as file items. Phase 8: in place before settings.json names the catalog,
   # retired only after it no longer does
