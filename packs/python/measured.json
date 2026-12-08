@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "always_on_tokens": 206,
-  "desc_hash": "8501d8d395823e0197438d78bb753daa8b18e05c3177e8b37df0ea04ef0a3741",
-  "body_hash": "28c264a36ca782c25e3bd5d64c2212bec5a213b0ab531360850de95392bc9bef",
+  "always_on_tokens": 724,
+  "desc_hash": "481ba0aa663121af2d3f3718eb69aa67cec7fe94f7996ca1c044aaf3d5e2c6d1",
+  "body_hash": "b969aa4ce3082e1ec98d2fb5bd3427d324a42cb31d6e78b58f53d8ed541a7e8a",
   "evals": {
-    "ran": "2026-11-15",
-    "trigger_pass": "6/6",
-    "task_better": "4/5"
+    "ran": "2026-12-08",
+    "trigger_pass": "15/15",
+    "task_better": "6/8"
   },
   "history": [
     {
@@ -46,6 +46,47 @@
         "cost_usd": 5.43
       },
       "note": "Task cases (evals/task-*) on the bodies of body_hash above, by `claude plugin eval packs/python --case 'task-*' --runs 3 --ablation with-without --judge-model sonnet --no-publish --max-cost-usd 10`: 30 agent runs, none failed. A case is better when the mean score of the arm with the pack over 3 runs is above the arm without it; the skill fired in 15 of 15 runs of the arm with the pack. The trigger cases were not run again (desc_hash is the same; their run is the entry of 2026-11-13). The rubrics follow the text of the skills, so the score is how well an answer meets the standard of the pack: one grader (pyright in strict mode) fails a correct mypy setup. The agent python-reviewer has no task case. A calibration run of one case with the haiku judge (0.32 USD) is not counted: haiku failed a correct answer, so the judge is sonnet. The result file does not name the model of the agent runs (the default of the CLI)."
+    },
+    {
+      "date": "2026-12-08",
+      "cli": "2.1.307",
+      "model": "claude-fable-5-2",
+      "always_on_tokens": 724,
+      "evals": {
+        "cases": 15,
+        "runs_per_case": 3,
+        "ablation": "none",
+        "trigger_pass": "15/15",
+        "runs_passed": "45/45",
+        "cost_usd": 5.58
+      },
+      "note": "Update of the pack: three new skills (python-db, python-workers, python-api), new text in python-tests, python-stack and python-reviewer. Always-on from `claude --plugin-dir packs/python plugin details python` (5 skills and the agent, about 80 to 150 each; the 206 of the entries above was counted by an older CLI for 3 components). Trigger cases on the descriptions of desc_hash above (1 809 characters), on the owner's word of 2026-12-08 (15 x 3, ceiling 6.5 USD): five calls of `claude plugin eval packs/python --case '<prefix>-*' --runs 3 -j 3 --ablation none --no-publish --trust-plugin --max-cost-usd 1.3 --model claude-fable-5-2` for the prefixes db, stack, tests, workers, api. The 10 cases that must fire run with one turn, except workers-retry-en (four); the 5 near ones with four. First pass: 42 runs of 45 passed, 4.79 USD; workers-retry-en fired in 0 runs of 3: its request did not say the worker is Python, and the model spent its one turn searching the empty folder for the job. The request now names Python and has four turns; its rerun fired in 3 of 3 (0.79 USD; one run hit the 300 s timeout after the skill had fired). Every near request stayed silent in 15 runs of 15. The call for api-* cost 2.57 USD against its ceiling of 1.3: the ceiling is checked before a run starts, and the three runs of api-not-express (0.65 to 0.94 USD each, the model writes the whole Express route) were in flight together. Not measured: opus; requests that do not name Python, FastAPI or SQLAlchemy in a real project folder (the run is in an empty home)."
+    },
+    {
+      "date": "2026-12-08",
+      "cli": "2.1.307",
+      "model": "claude-fable-5-2",
+      "always_on_tokens": 724,
+      "evals": {
+        "cases": 8,
+        "runs_per_case": 1,
+        "ablation": "with-without",
+        "judge_model": "sonnet",
+        "task_better": "6/8",
+        "task_worse": "0/8",
+        "scores_with_without": {
+          "task-api-route": [0.83, 0.5],
+          "task-db-claim": [1.0, 0.5],
+          "task-stack-ci": [1.0, 0.8],
+          "task-stack-dependency": [1.0, 1.0],
+          "task-stack-pyproject": [1.0, 0.67],
+          "task-tests-http": [1.0, 0.6],
+          "task-tests-parser": [1.0, 0.2],
+          "task-workers-shutdown": [0.67, 0.67]
+        },
+        "cost_usd": 5.47
+      },
+      "note": "Task cases (evals/task-*) on the bodies of body_hash above, on the owner's word of 2026-12-08 (8 cases, one run per arm, ceiling 9 USD): `claude plugin eval packs/python --case 'task-*' --runs 1 -j 3 --ablation with-without --judge-model sonnet --no-publish --trust-plugin --max-cost-usd 9 --model claude-fable-5-2`, 16 agent runs, 4.85 USD; the skill fired in 8 runs of 8 of the arm with the pack. One run per arm: a score is one sample, not a mean (15.11 had three). Three cases are new: task-db-claim, task-workers-shutdown, task-api-route. task-workers-shutdown is recorded from its rerun (0.62 USD): in the first pass (0.83 against 0.5) the grader handler-event failed an answer that takes the signals in a thread with signal.sigwait, which the skill itself advises; the grader now accepts that way. In the rerun the arm with the pack again took the signals with pthread_sigmask and sigwait, and the judge failed it for a log line written by that thread (a thread is no signal handler) and for releasing the job for a later attempt where the grader retry-bounds wants it failed: both arms 0.67. task-api-route: the answer with the pack did not cap the size of the request body (grader body-cap), though the skill says to. The rubrics follow the text of the skills. Before the passes one price probe (task-db-claim, one run with the pack, 0.46 USD). The agent python-reviewer has no task case."
     }
   ]
 }

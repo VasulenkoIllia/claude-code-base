@@ -30,6 +30,12 @@ select = ["E", "F", "I", "UP", "B", "S", "ASYNC", "SIM", "C4", "PT", "DTZ", "T20
 - The target Python version comes from `requires-python`; do not repeat it here.
 - `tests/**` may use `assert` (S101). Every other ignore is a line of code with its rule and reason, not a config entry.
 - A rule set of a project is widened or narrowed only on the owner's word.
+- Text for people in Cyrillic (messages of a bot, alerts, CLI output, test data): `RUF001`, `RUF002` and `RUF003` report letters that look Latin, most often a one-letter word such as `і` or `а`. Rewording the text to get past the rule is the wrong fix, and so is a `noqa` on every line. Each way out is a change of the rule set, so propose one to the owner with the letters ruff reported: keep such text in a data file, which ruff does not read; a per-file ignore of the three rules for the modules that hold only such text; or `allowed-confusables` with exactly the reported letters, which switches the check off for those letters in every string of the project. Constants that are compared or authorised (roles, hosts, header names, commands, enum values) stay ASCII.
+
+```toml
+[tool.ruff.lint]
+allowed-confusables = ["і"]  # only the letters ruff reported in this project's own text
+```
 
 ## pyright
 

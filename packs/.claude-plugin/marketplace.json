@@ -32,7 +32,7 @@
     {
       "name": "python",
       "source": "./python",
-      "description": "Python: a language reviewer, the stack rules (uv, ruff, pyright, pytest) and the test rules for a project with Python code",
+      "description": "Python: a language reviewer and skills for the stack (uv, ruff, pyright), tests (pytest), the database (SQLAlchemy, Alembic, Postgres), background workers and FastAPI APIs",
       "defaultEnabled": false
     },
     {

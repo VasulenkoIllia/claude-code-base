@@ -43,6 +43,7 @@
 | db-queries.md | репозиторії, сервіси, скрипти даних (`.ts`, `.js`, `.py`) | індекси, N+1, keyset, EXPLAIN, outbox, пастки Prisma |
 | db-schema.md | `prisma/`, `migrations/`, `drizzle/`, `alembic/`, `*.sql` | міграції без втрати даних, гроші, FK, CONCURRENTLY; `migrate dev` лише локально; для Alembic CONCURRENTLY окремою ревізією в `autocommit_block()`, ревізію прочитати до `upgrade`, `stamp` лише після `current` |
 | python.md | будь-який `.py` | типи на публічних межах і env через один об'єкт налаштувань (у проєкті з `pyproject.toml`), валідація зовнішнього входу на межі, помилки без голого `except`, `raise_for_status()` і таймаути, async без блокуючих викликів, без змінюваних типових аргументів, значення в SQL лише параметрами |
+| python-tests.md | тести Python: `tests/`, `test_*.py`, `*_test.py`, `conftest.py` | новий тест має вміти впасти (зламати рядок, побачити червоний, повернути правку вручну), тест на кожну нову гілку і шлях помилки, очікуване значення написане рукою, без живого годинника, мережі й залежності від порядку тестів |
 | deploy.md | Dockerfile, compose, workflows, `*.sh` | томи БД, теги образів, healthcheck, порти |
 | deps.md | `package.json` і lock-файли | перевірка нових пакетів, osv-scanner |
 | tokens.md | `.mcp.json`, `eas.json`, `credentials.json` | секрет лише посиланням на змінну середовища, її назва в `.env.example`; значення і вхід в акаунт робиш ти; ключі підписів і файли сервісних акаунтів поза git і поза чатом; новий сервер MCP чи CLI з акаунтом лише після твого OK |

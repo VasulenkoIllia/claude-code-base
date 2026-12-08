@@ -1,5 +1,5 @@
 ---
-max_turns: 4
+max_turns: 1
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 

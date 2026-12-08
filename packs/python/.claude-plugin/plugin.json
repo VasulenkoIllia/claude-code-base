@@ -1,6 +1,6 @@
 {
   "name": "python",
-  "description": "Python: a language reviewer, the stack rules (uv, ruff, pyright, pytest) and the test rules for a project with Python code",
+  "description": "Python: a language reviewer and skills for the stack (uv, ruff, pyright), tests (pytest), the database (SQLAlchemy, Alembic, Postgres), background workers and FastAPI APIs",
   "version": "1.0.0",
   "author": {"name": "claude-setup-base"},
   "license": "MIT",
@@ -9,7 +9,7 @@
       "domain": "python",
       "status": "active",
       "when": "Проєкт з кодом на Python: сервіс на uv з pyproject.toml або репо зі скриптами .py",
-      "keywords": ["python", "uv", "ruff", "pyright", "pytest", "fastapi", "pydantic"],
+      "keywords": ["python", "uv", "ruff", "pyright", "pytest", "fastapi", "pydantic", "sqlalchemy", "alembic", "postgres", "asyncio", "worker"],
       "signals": {"filesRead": ["pyproject.toml", "uv.lock", ".python-version"]},
       "requires": {"cli": ["uv"]}
     }

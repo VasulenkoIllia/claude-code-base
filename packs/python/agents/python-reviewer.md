@@ -45,7 +45,9 @@ You DO NOT refactor or rewrite code — you report findings only. Do not repeat 
 - **Command injection**: `shell=True`, `os.system`, or input inside a command string — `subprocess.run([...])` with a list and no shell
 - **Path traversal**: user-controlled paths joined without `Path.resolve()` and a prefix check (`is_relative_to`)
 - **Unsafe deserialization and dynamic execution**: `pickle`, `marshal`, `yaml.load` without `SafeLoader`, `eval`/`exec` on untrusted input
-- **SSRF**: a URL from input fetched without an allowlist, redirects followed to internal addresses
+- **SSRF**: a URL from input or a stored row fetched with no allowlist or, where any host is legitimate (a scraper), with no check of the resolved address (loopback, private, link-local, metadata) at connect time and on each redirect
+- **Broken access**: a route with no authentication dependency; a record loaded by an id from the request without the caller's tenant or user in the query; a webhook processed before its signature check
+- **Internal text leaves the process**: a secret, a path, a host or raw input in a response, a stored error or an alert (`str(exception)`; pydantic errors repeat the input)
 - **Hardcoded secrets**: keys, tokens, passwords in source — read them from the environment; secrets or whole payloads in logs. Report the file and the line, never the value
 - **Weak crypto and TLS**: MD5/SHA1 for security, `verify=False`, `random` for tokens (use `secrets`)
 
@@ -56,24 +58,34 @@ You DO NOT refactor or rewrite code — you report findings only. Do not repeat 
 - **Missing timeouts**: an HTTP call, DB query or `subprocess` with no timeout; retries with no limit or backoff, or a retried write that is not idempotent
 - **Partial failure hidden**: a batch that reports success while some items failed
 
+### HIGH -- Failures Counted
+- **One item stops the rest**: a loop over independent items (sources, tenants, jobs) with no guard per item; an unguarded target of a background thread
+- **Failure only logged**: a skipped, dropped or degraded item with no counter or alert in the result the caller sees; a per-item guard that counts but keeps no traceback or error class; a secondary step (metrics, progress, a notification) whose failure fails the main work
+- **Repeat after an unknown outcome**: a retry after a lost answer that drops or doubles the result of the first attempt; an external write resent without the vendor's idempotency key
+
 ### HIGH -- Async Correctness
 - **Blocking call in `async def`**: `requests`, `time.sleep`, a sync DB driver, file or CPU-heavy work on the event loop — use the async client, `asyncio.sleep`, `asyncio.to_thread` or an executor
 - **Coroutine never awaited**: an `async def` called without `await`; a task from `asyncio.create_task` with no reference kept and no error handling
 - **Unbounded concurrency**: `asyncio.gather` over an input-sized list with no semaphore or limit; the failure of one task hiding or cancelling the rest unnoticed
 - **Cancellation swallowed**: a handler that eats `asyncio.CancelledError`; cleanup outside `finally`
 - **Sync/async mix**: `asyncio.run` inside a running loop, shared state changed across an `await` without a lock
+- **Threads next to the loop**: a `threading.Lock` held across I/O, related values read under separate acquisitions, a signal handler that locks or logs, more threads holding a connection than the pool has
 
 ### HIGH -- Type Safety
 - **Public functions without annotations**: parameters and the return type
 - **`Any` without justification**: also implicit, from an untyped library result passed on — narrow it at the boundary
 - **`# type: ignore` or `cast` that silences an error**: without a rule code and a reason — fix the type instead
 - **`None` not handled**: an `Optional` value used without a check
+- **Open-ended dispatch**: a chain of `isinstance` or `is not None` over a union or an `Enum` with a silent last branch — `match` with `assert_never`
+- **A cast that lies**: `cast` to a shape the value may not have, `cast(T, None)`; a `TypeIs` or `TypeGuard` function that does not check what its type promises
 - **Relaxed checker settings**: if `pyproject.toml` is touched and weakens the type checker or ruff, call it out explicitly
 
 ### HIGH -- Validation at Boundaries
 - **External data used unvalidated**: request bodies, query params, env vars, files, API and scraped responses reach the logic as raw `dict`s — parse once at the boundary into a typed model (pydantic model, dataclass) and pass that on
 - **Validation scattered through inner layers** instead of the edge
 - **Config read ad hoc**: `os.environ[...]` deep in the code instead of one settings object validated at startup
+- **Hostile text**: a regex with nested quantifiers, overlapping alternatives or several `.*` in a row over text whose length is not bounded first (to confirm, time the pattern alone, copied as text, on a 100 KB string in a subprocess with a timeout; never import project code for it), `\d` or `isdigit()` taking non-ASCII digits, `int()` or `Decimal()` of unbounded length, a NUL byte on its way to the database
+- **State read back unvalidated**: a state file or a stored JSON trusted to have the current shape
 
 ### HIGH -- Idiomatic Python
 - **Mutable default arguments**: `def f(x=[])` — use `None` and create inside
@@ -87,6 +99,9 @@ You DO NOT refactor or rewrite code — you report findings only. Do not repeat 
 - **N+1 queries**: a query inside a loop — batch, join or eager-load
 - **Unbounded queries**: no limit or pagination on a table that grows
 - **Multi-step writes outside a transaction**
+- **Check-then-act**: a read, a decision and a write with no lock and no unique key behind them
+- **Timeouts and locks**: a `SET LOCAL` timeout raised for one statement and left on for the rest of the transaction; a `FOR UPDATE` or `LOCK` that can wait with no `lock_timeout` (a default of the role counts; `SKIP LOCKED` and `NOWAIT` do not wait); a value formatted into `SET`
+- **A serialization failure or deadlock retried as one statement**, or with no cap: the whole transaction is rerun
 
 ### MEDIUM -- FastAPI / pydantic (when applicable)
 - Blocking I/O in an `async def` endpoint (a plain `def` endpoint runs in the threadpool)
@@ -94,15 +109,20 @@ You DO NOT refactor or rewrite code — you report findings only. Do not repeat 
 - A dependency that opens a resource without `yield` cleanup
 - Business logic in route functions instead of a layer the tests can call
 - pydantic v1 API in a v2 project (`.dict()`, `@validator`, `from_orm`)
+- A body read and parsed before authentication with no size cap; validation that answers before the ownership check (422 for a foreign resource, 404 for a missing one)
+- A sync dependency that takes a thread and a connection for every request, also the ones it rejects
 
 ### MEDIUM -- Tests
 - A test that makes a live network request, sleeps for real time, or depends on test order or today's date
 - A mock that replaces the code under test, or an assertion that cannot fail
+- A test that stays green when the line it guards is removed: name the line. A new branch or `raise` with no test; a guarantee about concurrency tested sequentially; a test over a list that may be empty
+- A comment or docstring that states a guarantee the code does not give (the scope of a lock, a timeout, "never raises"), or cites a document section that is not there
 
 ### MEDIUM -- Best Practices
 - `print()` instead of the project's logger
 - Magic numbers and strings instead of named constants or `Enum`
 - `from module import *`
+- A `list` or `dict` parameter that is only read (`Sequence`, `Mapping`; a parameter of strings must still refuse a bare `str`)
 - A public API the project documents left without a docstring
 
 ## Diagnostic Commands
@@ -123,7 +143,7 @@ uv run --locked pytest                   # Tests
 
 ## Reference
 
-Duplication, size, naming and dead code are checked by `code-reviewer`.
+Duplication, size, naming and dead code are checked by `code-reviewer`. When a finding falls under a skill of the pack, name that skill in the report, so the main session can load the rule: `python:python-db` (transactions, locks, Alembic), `python:python-workers` (leases, retries, shutdown, threads), `python:python-api` (FastAPI, pydantic), `python:python-tests`.
 
 ---
 

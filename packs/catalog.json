@@ -443,7 +443,7 @@
     },
     {
       "name": "python",
-      "description": "Python: a language reviewer, the stack rules (uv, ruff, pyright, pytest) and the test rules for a project with Python code",
+      "description": "Python: a language reviewer and skills for the stack (uv, ruff, pyright), tests (pytest), the database (SQLAlchemy, Alembic, Postgres), background workers and FastAPI APIs",
       "domain": "python",
       "status": "active",
       "when": "Проєкт з кодом на Python: сервіс на uv з pyproject.toml або репо зі скриптами .py",
@@ -454,7 +454,12 @@
         "pyright",
         "pytest",
         "fastapi",
-        "pydantic"
+        "pydantic",
+        "sqlalchemy",
+        "alembic",
+        "postgres",
+        "asyncio",
+        "worker"
       ],
       "references": [],
       "signals": {
@@ -480,12 +485,30 @@
         ]
       },
       "cost": {
-        "desc_chars": 769,
-        "auto_skills": 2,
+        "desc_chars": 1809,
+        "auto_skills": 5,
         "agents": 1,
-        "always_on_tokens": 206
+        "always_on_tokens": 724
       },
       "skills": [
+        {
+          "name": "python-api",
+          "desc_chars": 327,
+          "auto": true,
+          "class": "own",
+          "source": null,
+          "license": null,
+          "reviewed": null
+        },
+        {
+          "name": "python-db",
+          "desc_chars": 329,
+          "auto": true,
+          "class": "own",
+          "source": null,
+          "license": null,
+          "reviewed": null
+        },
         {
           "name": "python-stack",
           "desc_chars": 325,
@@ -498,6 +521,15 @@
         {
           "name": "python-tests",
           "desc_chars": 239,
+          "auto": true,
+          "class": "own",
+          "source": null,
+          "license": null,
+          "reviewed": null
+        },
+        {
+          "name": "python-workers",
+          "desc_chars": 384,
           "auto": true,
           "class": "own",
           "source": null,
@@ -516,10 +548,10 @@
         }
       ],
       "evals": {
-        "cases": 11,
-        "trigger_pass": "6/6",
-        "task_better": "4/5",
-        "ran": "2026-11-15",
+        "cases": 23,
+        "trigger_pass": "15/15",
+        "task_better": "6/8",
+        "ran": "2026-12-08",
         "stale_triggers": false,
         "stale_tasks": false
       }
