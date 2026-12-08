@@ -14,7 +14,7 @@ English: [README.en.md](README.en.md).
 | `skills/` | new-project (проєкт за стандартом: Node, pnpm, Docker), client-tz (ТЗ і кошторис у Word), time-register (реєстр часу сесій і оцінки), library-advisor (радить паки під проєкт і задачу), 3 скіли ECC | `~/.claude/skills/` |
 | `agents/` | рев'юери: code-reviewer, security-reviewer, typescript-reviewer, react-reviewer, database-reviewer, architect (ECC), silent-failure-hunter (Anthropic) | `~/.claude/agents/` |
 | `tools/` | claude-time (час сесій за проєктами й задачами), claude-metrics (метрики роботи до і після релізів), claude-pack (паки бібліотеки в проєкті) | `~/bin/` |
-| `packs/` | бібліотека паків: шість наборів скілів під напрям (Python, веб-інтерфейс на React, застосунок на Expo, маркетинг сайту, сервер і деплой, 3D у вебі); вимкнені, доки проєкт не ввімкне свій | `~/.claude/packs/` |
+| `packs/` | бібліотека паків: сім наборів скілів під напрям (Python, веб-інтерфейс на React, застосунок на Expo, маркетинг сайту, сервер і деплой, 3D у вебі, векторний пошук); вимкнені, доки проєкт не ввімкне свій | `~/.claude/packs/` |
 | `vendor/ecc/` | звідки кожен скіл і агент ECC, локальні відмінності (`patches/`) | `ECC-PIN.md` у `~/.claude/` |
 | `scripts/`, `tests/` | install, rollback, doctor, verify, знімки, project-doctor; тести й гейти | не ставляться |
 
@@ -211,6 +211,7 @@ bash scripts/install.sh "$(git tag --sort=-v:refname | head -n 1)" --dry-run
 | `marketing` | сайт чи лендинг продукту | контекст продукту, тексти, конверсія, SEO, schema.org, структура сайту, аналітика |
 | `devops` | сервер і доставка | аудит безпеки сервера і Docker, CI в GitHub Actions і GitLab CI, викладка з перевіркою і відкатом |
 | `web3d` | 3D-сцена у вебі на three.js чи React Three Fiber | сцена, моделі, світло й матеріали, взаємодія, швидкодія, React Three Fiber |
+| `vector-search` | векторний чи семантичний пошук: ембедінги, pgvector у PostgreSQL | індекс і запити pgvector, гібридний пошук зі злиттям списків і rerank, конвеєр ембедінгів і зміна моделі, оцінка якості видачі |
 
 Повний перелік скілів, стан і вартість кожного паку: `packs/CATALOG.md` у репо або `~/bin/claude-pack list` і `info <пак>`.
 

@@ -18,9 +18,15 @@ Some files of the packs come from other repos. `packs/<pack>/vendor/items.tsv` h
 | `mobile-expo` | https://github.com/emilkowalski/skills | MIT | Copyright (c) 2026 Emil Kowalski |
 | `python` | https://github.com/affaan-m/everything-claude-code (now affaan-m/ECC) | MIT | Copyright (c) 2026 Affaan Mustafa |
 | `python` | https://github.com/astral-sh/agent-plugins, https://github.com/astral-sh/uv, https://github.com/astral-sh/uv-docker-example | MIT (the sources offer MIT or Apache-2.0; MIT is taken, text from their `LICENSE-MIT`) | Copyright (c) 2025 Astral Software Inc. |
+| `vector-search` | https://github.com/timescale/pg-aiguide | Apache-2.0 | Copyright 2025 Timescale, Inc., d/b/a Tiger Data (the `NOTICE` file of the source) |
+| `vector-search` | https://github.com/qdrant/skills | Apache-2.0 | Copyright 2026 Qdrant Solutions GmbH (the license file of the source; it has no `NOTICE` file) |
+| `vector-search` | https://github.com/laguagu/claude-code-nextjs-skills | MIT | Copyright (c) 2026 laguagu |
+| `vector-search` | https://github.com/wshobson/agents | MIT | Copyright (c) 2024 Seth Hobson |
 | `web3d` | https://github.com/CloudAI-X/threejs-skills | MIT | Copyright (c) 2026 CloudAI-X |
 
 The skill `frontend-design` of the pack `frontend` is a changed copy of an Apache-2.0 file: `packs/frontend/NOTICE` lists the changes, the file names its source in its last line, and the license text is `packs/frontend/LICENSES/anthropics_skills.txt`.
+
+Every skill file of the pack `vector-search` was rewritten from its sources, two of them under Apache-2.0: `packs/vector-search/NOTICE` names the files used and the changes, each skill names its sources in its last line, and the license texts are in `packs/vector-search/LICENSES/`.
 
 ## everything-claude-code (ECC)
 

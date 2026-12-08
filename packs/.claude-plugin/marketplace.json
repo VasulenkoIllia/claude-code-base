@@ -36,6 +36,12 @@
       "defaultEnabled": false
     },
     {
+      "name": "vector-search",
+      "source": "./vector-search",
+      "description": "Vector and semantic search: embeddings stored in PostgreSQL with pgvector (column types, the HNSW index, filters, recall), hybrid search that fuses keyword and vector lists with RRF and a reranker, the embedding pipeline and a change of the model, and the evaluation of search quality on query sets",
+      "defaultEnabled": false
+    },
+    {
       "name": "web3d",
       "source": "./web3d",
       "description": "3D on the web with three.js and React Three Fiber: scene setup, loading models and textures, lights, shadows and materials, picking and camera controls, performance, React components on fiber and drei",

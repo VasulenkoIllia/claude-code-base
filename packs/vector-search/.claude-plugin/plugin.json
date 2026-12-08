@@ -1,0 +1,23 @@
+{
+  "name": "vector-search",
+  "description": "Vector and semantic search: embeddings stored in PostgreSQL with pgvector (column types, the HNSW index, filters, recall), hybrid search that fuses keyword and vector lists with RRF and a reranker, the embedding pipeline and a change of the model, and the evaluation of search quality on query sets",
+  "version": "1.0.0",
+  "author": {"name": "claude-setup-base"},
+  "license": "Apache-2.0 AND MIT",
+  "metadata": {
+    "library": {
+      "domain": "search",
+      "status": "pilot",
+      "when": "Векторний чи семантичний пошук: ембедінги, pgvector у PostgreSQL, гібридний пошук зі злиттям списків і rerank, оцінка якості видачі",
+      "keywords": ["векторний пошук", "семантичний пошук", "ембедінги", "векторизація", "vector search", "semantic search", "embeddings", "pgvector", "hnsw", "гібридний пошук", "hybrid search", "rrf", "rerank", "rag", "якість пошуку", "recall", "ndcg", "пошук за фото", "схожі товари"],
+      "signals": {
+        "manifestDeps": [
+          {"file": "package.json", "pattern": "\"pgvector\"\\s*:"},
+          {"file": "pyproject.toml", "pattern": "pgvector"},
+          {"file": "docker-compose.yml", "pattern": "pgvector"},
+          {"file": "compose.yaml", "pattern": "pgvector"}
+        ]
+      }
+    }
+  }
+}

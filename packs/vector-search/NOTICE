@@ -1,0 +1,50 @@
+Pack "vector-search" of the library
+
+Every skill file of this pack was rewritten here from the sources named below; none is a copy.
+The exact files, commits and blob ids are in vendor/items.tsv, the license texts in LICENSES/.
+
+1. timescale/pg-aiguide (https://github.com/timescale/pg-aiguide), commit
+1aef6e452b97fae580d57677a807fd0d601ddc7b, licensed under the Apache License, Version 2.0:
+LICENSES/timescale_pg-aiguide.txt. The NOTICE file of that repository reads:
+
+    Copyright 2025 Timescale, Inc., d/b/a Tiger Data
+
+Used: skills/pgvector-semantic-search/SKILL.md (in skills/pgvector-search/SKILL.md and
+skills/pgvector-search/references/tuning.md) and skills/postgres-hybrid-text-search/SKILL.md (in
+skills/hybrid-search/SKILL.md and skills/hybrid-search/references/keyword-arm.md).
+Changes made here: the texts were restructured and reworded; new frontmatter; the sections "Where
+this applies" and the checklists were added; tables of approximate recall, relative speed and
+memory capacity were removed; the sections about pgvectorscale, hypertables and the BM25 extension
+pg_textsearch were replaced with a general note on extensions; the Python examples and the example
+that calls a hosted reranker were removed; SQL parameters in the SKILL.md files were renamed; facts
+about versions and defaults were checked against the pgvector README and CHANGELOG of 2026-12-07.
+
+2. qdrant/skills (https://github.com/qdrant/skills), commit
+1611c064bb5274ca52ea608401a89452bdb3ab13, licensed under the Apache License, Version 2.0:
+LICENSES/qdrant_skills.txt. The source repository has no NOTICE file; its license file carries
+the line:
+
+    Copyright 2026 Qdrant Solutions GmbH
+
+Used: skills/qdrant-model-migration/SKILL.md (in skills/embedding-pipeline/SKILL.md, the section
+on changing the model) and skills/qdrant-search-quality/diagnosis/SKILL.md (in
+skills/search-quality-eval/SKILL.md).
+Changes made here: only the store-neutral method was taken and reworded (when vectors must be
+computed again, writing new vectors beside the old ones, checking before the switch, the period
+for a rollback; the two kinds of ground truth, the choice of a metric, the size of a query set,
+held-out queries, a gate on a threshold); everything about the Qdrant API, its versions, its
+cloud and its documentation links was left out.
+
+3. laguagu/claude-code-nextjs-skills (https://github.com/laguagu/claude-code-nextjs-skills), commit
+5ca7f4a53bca1084af62502e3caa83f89d563134, licensed under the MIT License:
+LICENSES/laguagu_claude-code-nextjs-skills.txt. Used: the skill postgres-semantic-search (its
+SKILL.md, the references pgvector.md, keyword-search.md, hybrid-search.md, reranking.md and
+evaluation.md, and the files scripts/hybrid_search_fts.sql and scripts/prefix_tsquery.sql) in all
+four skills of this pack. The measured figures of that skill, which describe its author's corpora,
+were left out; its .sql files are not carried, two query shapes from them are shown as examples.
+
+4. wshobson/agents (https://github.com/wshobson/agents), commit
+e66c24f24d475dff3d34cc3042038b4003ced44e, licensed under the MIT License:
+LICENSES/wshobson_agents.txt. Used: the skill embedding-strategies of the plugin
+llm-application-dev (its SKILL.md and references/details.md) in skills/embedding-pipeline/SKILL.md
+and skills/search-quality-eval/SKILL.md. The table of models and the Python templates were left out.

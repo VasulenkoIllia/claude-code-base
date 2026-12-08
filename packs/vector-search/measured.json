@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "always_on_tokens": 650,
+  "desc_hash": "0b9f88a04a19ea5daec4f283fa73c5a1615db62a1185379e9e7e5daf60f5b37f",
+  "evals": {"ran": "2026-12-07", "trigger_pass": "12/12"},
+  "history": [
+    {
+      "date": "2026-12-07",
+      "cli": "2.1.307",
+      "always_on_tokens": 650,
+      "note": "Always-on from `claude --plugin-dir packs/vector-search plugin details vector-search` (pgvector-search about 170, search-quality-eval about 170, hybrid-search about 160, embedding-pipeline about 160). No eval has run yet on this text: 12 trigger cases are written (3 per skill), desc_hash and body_hash are not recorded."
+    },
+    {
+      "date": "2026-12-07",
+      "cli": "2.1.307",
+      "model": "claude-fable-5-2",
+      "always_on_tokens": 650,
+      "evals": {"cases": 12, "runs_per_case": 3, "ablation": "none", "trigger_pass": "12/12", "runs_passed": "36/36", "cost_usd": 2.67},
+      "note": "Trigger cases on the descriptions of desc_hash above (1 615 characters), after the review edits of the bodies, on the owner's word of 2026-12-07 (the 8 cases that must fire with one turn, the 4 near ones with four, 12 x 3, ceiling 5 USD): `claude plugin eval packs/vector-search --runs 3 --ablation none --no-publish --trust-plugin --max-cost-usd 5 --model claude-fable-5-2`. Every skill fired in 6 runs of 6 on its two requests (a Ukrainian one and an English one); the four near requests from other work (a B-tree index and EXPLAIN for a slow date filter on an orders table, an admin filter of orders by status with a lookup of the order number through ILIKE, a worker that sends e-mails through SMTP in batches with retries, unit tests for a function that counts a cart discount) called no skill of the pack in 12 runs of 12. Before it one price probe in the 4-turn form (pgvector-search-uk, 1 run, 0.19 USD, 23 s, fired); the full 4-turn form was estimated at up to 6.84 USD, so the one-turn form was chosen for the price. `max_turns: 1` is the stricter form (the skill has to be called in the first turn; `make_evals.py --check` names these 8 cases `review`, each was read whole before the run). A one-turn run ends with exit 1 `Reached maximum number of turns (1)` and the CLI prints `unrecognized_model` for claude-fable-5-2 on stderr: the report names the model as the override of the suite. All eval runs of the pack with the probe: 37 runs, 2.86 USD by the reports of the CLI. On-invoke after the review edits: about 3k to 4.4k tokens per skill. Not measured: opus, task cases (body_hash is not recorded), the border between the four skills of the pack, a request that describes the task without naming a vector or a search term."
+    }
+  ]
+}

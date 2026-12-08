@@ -14,7 +14,7 @@ A Claude Code setup for macOS: global rules, guard hooks, path-scoped rules, ski
 | `skills/` | new-project (a project from the standard: Node, pnpm, Docker), client-tz (a spec and estimate in Word), time-register (a register of session hours and estimates), library-advisor (suggests packs for a project and a task), 3 ECC skills | `~/.claude/skills/` |
 | `agents/` | reviewers: code-reviewer, security-reviewer, typescript-reviewer, react-reviewer, database-reviewer, architect (ECC), silent-failure-hunter (Anthropic) | `~/.claude/agents/` |
 | `tools/` | claude-time (session hours per project and task), claude-metrics (work metrics before and after releases), claude-pack (the packs of the library in a project) | `~/bin/` |
-| `packs/` | the packs library: six sets of skills, one per domain (Python, web UI on React, an Expo app, marketing of a site, server and deploy, 3D on the web); off until a project enables its own | `~/.claude/packs/` |
+| `packs/` | the packs library: seven sets of skills, one per domain (Python, web UI on React, an Expo app, marketing of a site, server and deploy, 3D on the web, vector search); off until a project enables its own | `~/.claude/packs/` |
 | `vendor/ecc/` | where each ECC skill and agent came from, local changes (`patches/`) | `ECC-PIN.md` in `~/.claude/` |
 | `scripts/`, `tests/` | install, rollback, doctor, verify, snapshots, project-doctor; tests and gates | not installed |
 
@@ -211,6 +211,7 @@ A pack is a set of skills for one domain. After install every pack is in `~/.cla
 | `marketing` | the site or landing page of a product | product context, copy, conversion, SEO, schema.org, site structure, analytics |
 | `devops` | server and delivery | a security audit of a server and Docker, CI in GitHub Actions and GitLab CI, a release with health checks and a rollback |
 | `web3d` | a 3D scene on the web with three.js or React Three Fiber | scene, models, lights and materials, interaction, performance, React Three Fiber |
+| `vector-search` | vector or semantic search: embeddings, pgvector in PostgreSQL | pgvector index and queries, hybrid search with rank fusion and a reranker, the embedding pipeline and a model change, search quality evaluation |
 
 The full list of skills, the status and the cost of each pack: `packs/CATALOG.md` in the repo, or `~/bin/claude-pack list` and `info <pack>`.
 

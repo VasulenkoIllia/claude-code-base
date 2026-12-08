@@ -525,6 +525,121 @@
       }
     },
     {
+      "name": "vector-search",
+      "description": "Vector and semantic search: embeddings stored in PostgreSQL with pgvector (column types, the HNSW index, filters, recall), hybrid search that fuses keyword and vector lists with RRF and a reranker, the embedding pipeline and a change of the model, and the evaluation of search quality on query sets",
+      "domain": "search",
+      "status": "pilot",
+      "when": "Векторний чи семантичний пошук: ембедінги, pgvector у PostgreSQL, гібридний пошук зі злиттям списків і rerank, оцінка якості видачі",
+      "keywords": [
+        "векторний пошук",
+        "семантичний пошук",
+        "ембедінги",
+        "векторизація",
+        "vector search",
+        "semantic search",
+        "embeddings",
+        "pgvector",
+        "hnsw",
+        "гібридний пошук",
+        "hybrid search",
+        "rrf",
+        "rerank",
+        "rag",
+        "якість пошуку",
+        "recall",
+        "ndcg",
+        "пошук за фото",
+        "схожі товари"
+      ],
+      "references": [],
+      "signals": {
+        "cwd": [],
+        "filesRead": [],
+        "manifestDeps": [
+          {
+            "file": "package.json",
+            "pattern": "\"pgvector\"\\s*:"
+          },
+          {
+            "file": "pyproject.toml",
+            "pattern": "pgvector"
+          },
+          {
+            "file": "docker-compose.yml",
+            "pattern": "pgvector"
+          },
+          {
+            "file": "compose.yaml",
+            "pattern": "pgvector"
+          }
+        ]
+      },
+      "card": {
+        "types": [],
+        "ui": []
+      },
+      "requires": {
+        "packs": [],
+        "mcp": [],
+        "hosts": [],
+        "env": [],
+        "cli": []
+      },
+      "cost": {
+        "desc_chars": 1615,
+        "auto_skills": 4,
+        "agents": 0,
+        "always_on_tokens": 650
+      },
+      "skills": [
+        {
+          "name": "embedding-pipeline",
+          "desc_chars": 400,
+          "auto": true,
+          "class": "derived",
+          "source": "qdrant/skills@1611c064bb52, wshobson/agents@e66c24f24d47",
+          "license": "Apache-2.0, MIT",
+          "reviewed": "2026-12-07"
+        },
+        {
+          "name": "hybrid-search",
+          "desc_chars": 389,
+          "auto": true,
+          "class": "derived",
+          "source": "laguagu/claude-code-nextjs-skills@5ca7f4a53bca, timescale/pg-aiguide@1aef6e452b97",
+          "license": "Apache-2.0, MIT",
+          "reviewed": "2026-12-07"
+        },
+        {
+          "name": "pgvector-search",
+          "desc_chars": 415,
+          "auto": true,
+          "class": "derived",
+          "source": "laguagu/claude-code-nextjs-skills@5ca7f4a53bca, timescale/pg-aiguide@1aef6e452b97",
+          "license": "Apache-2.0, MIT",
+          "reviewed": "2026-12-07"
+        },
+        {
+          "name": "search-quality-eval",
+          "desc_chars": 411,
+          "auto": true,
+          "class": "derived",
+          "source": "laguagu/claude-code-nextjs-skills@5ca7f4a53bca, qdrant/skills@1611c064bb52, wshobson/agents@e66c24f24d47",
+          "license": "Apache-2.0, MIT",
+          "reviewed": "2026-12-07"
+        }
+      ],
+      "agents": [],
+      "evals": {
+        "cases": 12,
+        "trigger_pass": "12/12",
+        "task_better": null,
+        "ran": "2026-12-07",
+        "stale_triggers": false,
+        "stale_tasks": null
+      }
+    },
+    {
       "name": "web3d",
       "description": "3D on the web with three.js and React Three Fiber: scene setup, loading models and textures, lights, shadows and materials, picking and camera controls, performance, React components on fiber and drei",
       "domain": "3d",

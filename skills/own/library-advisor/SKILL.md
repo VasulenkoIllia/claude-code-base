@@ -1,6 +1,6 @@
 ---
 name: library-advisor
-description: Suggests packs (skills, agents, MCP) from the owner's library for this project; enables them only after the owner's OK. Use when starting or adopting a project, when asked «що підключити» or «які скіли є для …», and first, before the work itself, on any task of a domain listed below unless the session already has a skill of that domain. Domains that have a pack, to call this when no enabled skill covers it: 3d, devops, frontend, marketing, mobile, python.
+description: Suggests packs (skills, agents, MCP) from the owner's library for this project; enables them only after the owner's OK. Use when starting or adopting a project, when asked «що підключити» or «які скіли є для …», and first, before the work itself, on any task of a domain listed below unless the session already has a skill of that domain. Domains that have a pack, to call this when no enabled skill covers it: 3d, devops, frontend, marketing, mobile, python, search.
 ---
 
 # Library advisor
