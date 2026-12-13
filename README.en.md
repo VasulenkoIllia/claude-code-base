@@ -13,7 +13,7 @@ A Claude Code setup for macOS: global rules, guard hooks, path-scoped rules, ski
 | `rules/own/` | rules that load when Claude touches files matching their `paths:` (backend, frontend, databases, deploy, dependencies, clean code, Python, tokens, demos) | `~/.claude/rules/` |
 | `skills/` | new-project (a project from the standard: Node, pnpm, Docker), client-tz (a spec and estimate in Word), time-register (a register of session hours and estimates), library-advisor (suggests packs for a project and a task), 3 ECC skills | `~/.claude/skills/` |
 | `agents/` | reviewers: code-reviewer, security-reviewer, typescript-reviewer, react-reviewer, database-reviewer, architect (ECC), silent-failure-hunter (Anthropic) | `~/.claude/agents/` |
-| `tools/` | claude-time (session hours per project and task), claude-metrics (work metrics before and after releases), claude-pack (the packs of the library in a project) | `~/bin/` |
+| `tools/` | claude-time (session hours per project and task), claude-metrics (work metrics before and after releases), claude-pack (the packs of the library in a project), claude-threads (the plan of the daily pass over the threads of the app) | `~/bin/` |
 | `packs/` | the packs library: seven sets of skills, one per domain (Python, web UI on React, an Expo app, marketing of a site, server and deploy, 3D on the web, vector search); off until a project enables its own | `~/.claude/packs/` |
 | `vendor/ecc/` | where each ECC skill and agent came from, local changes (`patches/`) | `ECC-PIN.md` in `~/.claude/` |
 | `scripts/`, `tests/` | install, rollback, doctor, verify, snapshots, project-doctor; tests and gates | not installed |
@@ -241,6 +241,16 @@ Good to know:
 - I took some files of the packs from open repos unchanged and rewrote the rest for my rules. The source, the commit and the license of each such file: `packs/<pack>/vendor/items.tsv`; the license texts: `packs/<pack>/LICENSES/`.
 - Do not edit the files in `~/.claude/packs`: `claude-pack enable` refuses a pack that differs from the installed one. Make your changes in your own copy of the base ([docs/FORK.md](docs/FORK.md)).
 
+## Threads of the app (claude-threads)
+
+For the Code tab of the Claude app, when dozens of threads pile up in the sidebar. `~/bin/claude-threads plan` works out which threads to archive and which to bring back from the archive, with the reason for each. It only reads: the session records of the app and the ends of the transcripts. It archives nothing itself: a daily scheduled task that you create does. Until you create that task or ask for a pass in a session, nothing is archived.
+
+- To look at the plan without changing anything: `~/bin/claude-threads plan`. The numbers of the rules in force: `~/bin/claude-threads rules`. These two commands run without a permission prompt.
+- What stays in the sidebar: a pinned thread; a thread that is working now; a thread with an open PR; one that moved in the last 7 days; one that ended on a question to you with no answer, up to 14 days; the newest thread of each project; the root of a tree with a nested thread that stays. The rest goes to the archive. The archive is not a deletion: a thread can be brought back.
+- How to turn the daily pass on: [docs/threads-task.md](docs/threads-task.md), in Ukrainian. It has the steps, the fields of the task and its text.
+- The rules, the order of a pass, the numbers, what is checked and the limits: [docs/threads.md](docs/threads.md), in Ukrainian.
+- The app describes the format of its session records nowhere. So the tool checks every record and gives no plan at the first one that does not fit (exit 3). After an update of the app the pass may stop until a fix comes with the next tag.
+
 ## Checking the sources (sources-check)
 
 I took some of the skills and agents from ECC and from the Anthropic plugins. The packs come from several more open repos. Where each such file came from, and from which commit, is recorded in `vendor/items.tsv`, and for the packs in `packs/<pack>/vendor/items.tsv`. What changed in those repos since those commits, the check shows. It only reads, and it no longer needs a clone of ECC:
@@ -264,7 +274,7 @@ Whether to take a change over is my call; it arrives with the next tag.
 - macOS on Apple Silicon with Homebrew only. The global rules ask Claude to answer in Ukrainian, and hook messages are in Ukrainian too; for another answer language, add your own rule in the personal layer. After a context compaction the session-hint hook still reminds Claude to answer in Ukrainian; only your own copy can drop that ([docs/FORK.md](docs/FORK.md)).
 - `settings.json` is managed as a whole: your keys there (plugins, model, permissions) are replaced by install, and Claude Code reads no separate user settings file next to it. Personal settings live only in `~/.claude/rules/` and in projects.
 - Projects are expected in `~/WebstormProjects`: claude-time, claude-metrics, doctor (doctor and project-doctor take another folder from `PROJECTS_DIR`) and docs-sync look there. claude-metrics leaves out the sessions in a folder named `claude-code-base` (the base itself); it counts days in Kyiv time, and its default "before" and "after" windows come from my history (yours: `--before`, `--after`).
-- docs-sync, the check of the sources and claude-time do nothing until you run or connect them (sections above).
+- docs-sync, the check of the sources, claude-time and claude-threads do nothing until you run or connect them (sections above).
 - The guard hooks catch a model's mistakes, not a person's intent: their logic is open.
 - No notice of a new tag: updates are manual. Tags are calver `vYYYY.MM.N` from my setup; gaps in the numbers are normal.
 

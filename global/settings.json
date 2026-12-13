@@ -75,7 +75,9 @@
       "Bash(~/bin/claude-pack list:*)",
       "Bash(~/bin/claude-pack info:*)",
       "Bash(~/bin/claude-pack suggest)",
-      "Bash(~/bin/claude-pack suggest:*)"
+      "Bash(~/bin/claude-pack suggest:*)",
+      "Bash(~/bin/claude-threads plan)",
+      "Bash(~/bin/claude-threads rules)"
     ],
     "ask": [
       "Bash(git push:*)",

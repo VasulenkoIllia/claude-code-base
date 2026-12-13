@@ -1,0 +1,19 @@
+{
+  "quiet_days": 7,
+  "question_days": 14,
+  "project_days": 180,
+  "test_quiet_days": 1,
+  "working_minutes": 60,
+  "wake_grace_minutes": 15,
+  "question_card_seconds": 120,
+  "stale_days": 2,
+  "transcript_tail_bytes": 3000000,
+  "min_records": 20,
+  "max_archive": 60,
+  "temp_roots": ["/tmp/", "/private/tmp/", "/var/folders/", "/private/var/folders/"],
+  "test_folder_prefixes": ["np-", "stagep-"],
+  "test_folder_words": ["canary"],
+  "pr_open_states": ["OPEN"],
+  "pr_closed_states": ["MERGED", "CLOSED"],
+  "expected_keys": ["title", "cliSessionId", "spawnedFrom", "prs"]
+}

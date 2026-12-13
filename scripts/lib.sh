@@ -340,7 +340,7 @@ managed_items() {
   printf '6\tmerge\tglobal/git-excludes\tGIT_EXCLUDES\n'
   # optional, so this lib.sh still installs (rolls back to) tags made before a package existed (claude_metrics:
   # v2026.10.17 and older, time_register: v2026.10.23 and older, claude_threads: v2026.11.52 and older, and the
-  # public tree has none); verify.sh requires the first two in the tree under test.
+  # public tree up to v2026.12.3); verify.sh requires the first two in the tree under test.
   # Before the commands: a new command that imports its package never runs without it
   for n in claude_metrics time_register claude_threads; do
     if [ -e "$t/tools/$n" ] || [ -L "$t/tools/$n" ]; then
@@ -366,7 +366,7 @@ managed_items() {
     printf '7\tfile\ttools/claude-pack.py\tBIN_DIR/claude-pack\n'
   fi
   # the plan of the pass over the app's threads, optional like the packs: tags up to v2026.11.52 and the public tree
-  # have none. The command and its package come and go together: one without the other is a broken tree
+  # up to v2026.12.3 have none. The command and its package come and go together: one without the other is a broken tree
   if [ -e "$t/tools/claude-threads.py" ] || [ -L "$t/tools/claude-threads.py" ]; then
     regular_file_or_die "$t/tools/claude-threads.py" tools/claude-threads.py
     [ -d "$t/tools/claude_threads" ] || die "tools/claude-threads.py needs its package tools/claude_threads"

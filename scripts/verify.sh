@@ -814,10 +814,11 @@ fi
 # check of the sources of the vendored files, in every tree. Split off for size: scripts/verify-packs.sh, sourced here
 . "$REPO/scripts/verify-packs.sh"
 
-# 28. claude-threads, optional (the public tree has none): the command line finds its package (tools/claude_threads)
-# and its settings rules.json, writes no bytecode, and the plan of the pass over the app's threads holds on made-up
-# session records and transcripts in a temp folder (tests/claude-threads-test.py, offline: no live record is read).
-# A tree whose settings.json still allows the command must have the tool: only the export drops both together
+# 28. claude-threads, optional (the public tree has it since v2026.12.4): the command line finds its package
+# (tools/claude_threads) and its settings rules.json, writes no bytecode, and the plan of the pass over the app's
+# threads holds on made-up session records and transcripts in a temp folder (tests/claude-threads-test.py, offline: no
+# live record is read). A tree whose settings.json still allows the command must have the tool: a tree that drops the
+# tool must drop the two allow entries too
 if [ ! -e tools/claude-threads.py ] && [ ! -e tools/claude_threads ]; then
   if grep -q 'bin/claude-threads' global/settings.json; then
     fail "claude-threads: global/settings.json allows ~/bin/claude-threads, the tree has no tools/claude-threads.py"
