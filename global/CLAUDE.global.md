@@ -13,7 +13,7 @@
 - Simplest working solution, Light by default; for DB, deploy, monorepo, CI/CD, prod (Standard/Pro) don't under-build: rollback, migration risk, wider verification.
 - Within an approved plan go through local stages without asking «продовжити?». Stop before prod, destructive and deploy steps and new product decisions.
 - No deleting files/directories without my «так», no work outside the current repo without confirmation; if the request names entities absent here, ask if this is the right project. Working in a copy (scratchpad): say where. No git worktree until I ask; other sessions in this folder: ask about one.
-- Docs outside git (`docs/` in .gitignore, `_internal/` in .git/info/exclude): new sessions, also from cards and buttons, without a worktree unless I ask. In a worktree they exist only in the main folder: read them there; update with my OK: copy into the worktree, Edit, `cp` back if the main file is unchanged (the app's hook blocks Edit/Write there, not `cp`).
+- Docs outside git (`docs/` in .gitignore, `_internal/` in .git/info/exclude): new sessions, also from cards and buttons, without a worktree unless I ask. In a worktree they are only in the main folder: read there; update with my OK: Edit a scratchpad copy, `cp` back if the original is unchanged. Edit refused in a shared folder: same for `.claude/state/` only, no quiz.
 - Verify against code and data along the same path that produces the result; UI steps for me come from the code; don't guess.
 - Don't import or run entrypoint scripts to inspect them; before a test run show the plan (--dry-run, counts).
 - Integrations: before coding, list assumptions about the external contract (format, encoding, timezone, idempotency/retry, rate limits) that the repo doesn't settle; ask about the unknowns.
@@ -62,7 +62,7 @@
 ## Shell and tools (macOS, zsh)
 - Edits via Edit/Write; bash/python only for bulk edits, not by line number; say so.
 - Quote globs (`--include='*.ts'`). Don't name variables status/path/prompt. No sleep loops: CI via `gh run watch`, the rest via run_in_background + Monitor.
-- Long tasks in the background with a log path; a checkpoint (what was started, pid, next step) in `docs/STATUS.md` if git ignores it or there is no repo, else in `.claude/state/STATUS.md`.
+- Long tasks in background with a log path; a checkpoint (what was started, pid, next step) in `docs/STATUS.md` if git-ignored or no repo, else `.claude/state/STATUS.md`.
 - Python with packages only via `uv run --with <pkg>==<v> python3 -I script.py`; no pip into the system Python, no `--break-system-packages`.
 - Long output: `cmd > <log> 2>&1; echo exit=$?; tail -n 80 <log>`.
 - Library docs via Context7. After 2 network errors to one host, change the method or ask.
