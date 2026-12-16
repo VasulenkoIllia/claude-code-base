@@ -21,3 +21,7 @@ The skill "motion" of this pack is derived from the skills "motion-foundations",
 and "motion-advanced" of affaan-m/ECC (https://github.com/affaan-m/ECC), commit
 4adeee6732a12d1540f49a4d50a38ce8c97f9a53, licensed under the MIT License:
 LICENSES/affaan-m_ECC.txt.
+
+The skills "apple-design" (SKILL.md, references/gestures.md, references/principles.md) and "mobile-native" of this pack are derived from the skills of the
+same names of emilkowalski/skills (https://github.com/emilkowalski/skills), commit 26190d575e94a9d5842012a141438fa64ae6ae7b, licensed under the MIT License,
+Copyright (c) 2026 Emil Kowalski: LICENSES/emilkowalski_skills.txt. They were rewritten for this library.

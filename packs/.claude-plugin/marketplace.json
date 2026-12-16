@@ -14,7 +14,7 @@
     {
       "name": "frontend",
       "source": "./frontend",
-      "description": "Web UI on React: the design direction of a page or a screen that comes with no design, and UI animation with the Motion library (tokens, patterns, gestures, reduced motion, server rendering)",
+      "description": "Web UI on React: the design direction of a page or a screen that comes with no design, UI animation with the Motion library (tokens, patterns, gestures, reduced motion, server rendering), an Apple-style look and feel, and a web app that behaves on a phone like an installed one",
       "defaultEnabled": false
     },
     {

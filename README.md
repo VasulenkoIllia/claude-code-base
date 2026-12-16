@@ -206,7 +206,7 @@ bash scripts/install.sh "$(git tag --sort=-v:refname | head -n 1)" --dry-run
 | Пак | Коли вмикати | Що всередині |
 |---|---|---|
 | `python` | проєкт з кодом на Python | рев'юер `python:python-reviewer`, стек на uv, ruff і pyright, тести на pytest, база на SQLAlchemy і Alembic, фонові воркери, API на FastAPI |
-| `frontend` | веб-інтерфейс на React (Vite чи Next.js) | дизайн сторінки без макета, анімації на Motion |
+| `frontend` | веб-інтерфейс на React (Vite чи Next.js) | дизайн сторінки без макета, анімації на Motion, стиль Apple, поведінка вебзастосунку на телефоні як у встановленого додатка |
 | `mobile-expo` | застосунок на Expo чи React Native | навігація, нативний UI, анімації, збірка й публікація в сторах через EAS, оновлення, тести; віддалений сервер MCP Expo |
 | `marketing` | сайт чи лендинг продукту | контекст продукту, тексти, конверсія, SEO, schema.org, структура сайту, аналітика |
 | `devops` | сервер і доставка | аудит безпеки сервера і Docker, CI в GitHub Actions і GitLab CI, викладка з перевіркою і відкатом |

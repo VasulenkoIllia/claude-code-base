@@ -15,7 +15,7 @@ Some files of the packs come from other repos. `packs/<pack>/vendor/items.tsv` h
 | `mobile-expo` | https://github.com/expo/skills | MIT | Copyright (c) 2025-present 650 Industries, Inc. (aka Expo) |
 | `mobile-expo` | https://github.com/callstackincubator/agent-skills | MIT | Copyright (c) 2026 Callstack Incubator |
 | `mobile-expo` | https://github.com/callstack/react-native-testing-library | MIT | Copyright (c) 2018 Callstack and Rally Health |
-| `mobile-expo` | https://github.com/emilkowalski/skills | MIT | Copyright (c) 2026 Emil Kowalski |
+| `frontend`, `mobile-expo` | https://github.com/emilkowalski/skills | MIT | Copyright (c) 2026 Emil Kowalski |
 | `python` | https://github.com/affaan-m/everything-claude-code (now affaan-m/ECC) | MIT | Copyright (c) 2026 Affaan Mustafa |
 | `python` | https://github.com/astral-sh/agent-plugins, https://github.com/astral-sh/uv, https://github.com/astral-sh/uv-docker-example | MIT (the sources offer MIT or Apache-2.0; MIT is taken, text from their `LICENSE-MIT`) | Copyright (c) 2025 Astral Software Inc. |
 | `vector-search` | https://github.com/timescale/pg-aiguide | Apache-2.0 | Copyright 2025 Timescale, Inc., d/b/a Tiger Data (the `NOTICE` file of the source) |

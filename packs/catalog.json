@@ -89,10 +89,10 @@
     },
     {
       "name": "frontend",
-      "description": "Web UI on React: the design direction of a page or a screen that comes with no design, and UI animation with the Motion library (tokens, patterns, gestures, reduced motion, server rendering)",
+      "description": "Web UI on React: the design direction of a page or a screen that comes with no design, UI animation with the Motion library (tokens, patterns, gestures, reduced motion, server rendering), an Apple-style look and feel, and a web app that behaves on a phone like an installed one",
       "domain": "frontend",
       "status": "pilot",
-      "when": "Веб-інтерфейс на React (Vite чи Next.js): дизайн сторінки чи екрана без макета, анімації на Motion",
+      "when": "Веб-інтерфейс на React (Vite чи Next.js): дизайн без макета, анімації на Motion, стиль Apple, поведінка на телефоні як у додатка (PWA)",
       "keywords": [
         "frontend",
         "react",
@@ -104,7 +104,13 @@
         "ui",
         "анімація",
         "motion",
-        "framer-motion"
+        "framer-motion",
+        "apple",
+        "ios",
+        "матове скло",
+        "pwa",
+        "safe area",
+        "мобільна версія"
       ],
       "references": [],
       "signals": {
@@ -134,12 +140,21 @@
         "cli": []
       },
       "cost": {
-        "desc_chars": 690,
-        "auto_skills": 2,
+        "desc_chars": 1528,
+        "auto_skills": 4,
         "agents": 0,
-        "always_on_tokens": 272
+        "always_on_tokens": 616
       },
       "skills": [
+        {
+          "name": "apple-design",
+          "desc_chars": 436,
+          "auto": true,
+          "class": "derived",
+          "source": "emilkowalski/skills@26190d575e94",
+          "license": "MIT",
+          "reviewed": "2026-12-16"
+        },
         {
           "name": "frontend-design",
           "desc_chars": 338,
@@ -148,6 +163,15 @@
           "source": "anthropics/skills@e4bb5d960d87",
           "license": "Apache-2.0",
           "reviewed": "2026-11-22"
+        },
+        {
+          "name": "mobile-native",
+          "desc_chars": 402,
+          "auto": true,
+          "class": "derived",
+          "source": "emilkowalski/skills@26190d575e94",
+          "license": "MIT",
+          "reviewed": "2026-12-16"
         },
         {
           "name": "motion",
@@ -161,10 +185,10 @@
       ],
       "agents": [],
       "evals": {
-        "cases": 8,
-        "trigger_pass": "7/8",
+        "cases": 16,
+        "trigger_pass": "14/16",
         "task_better": null,
-        "ran": "2026-11-22",
+        "ran": "2026-12-16",
         "stale_triggers": false,
         "stale_tasks": null
       }

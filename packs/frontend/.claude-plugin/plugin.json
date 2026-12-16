@@ -1,6 +1,6 @@
 {
   "name": "frontend",
-  "description": "Web UI on React: the design direction of a page or a screen that comes with no design, and UI animation with the Motion library (tokens, patterns, gestures, reduced motion, server rendering)",
+  "description": "Web UI on React: the design direction of a page or a screen that comes with no design, UI animation with the Motion library (tokens, patterns, gestures, reduced motion, server rendering), an Apple-style look and feel, and a web app that behaves on a phone like an installed one",
   "version": "1.0.0",
   "author": {"name": "claude-setup-base"},
   "license": "Apache-2.0 AND MIT",
@@ -8,8 +8,8 @@
     "library": {
       "domain": "frontend",
       "status": "pilot",
-      "when": "Веб-інтерфейс на React (Vite чи Next.js): дизайн сторінки чи екрана без макета, анімації на Motion",
-      "keywords": ["frontend", "react", "next.js", "vite", "інтерфейс", "дизайн", "лендинг", "ui", "анімація", "motion", "framer-motion"],
+      "when": "Веб-інтерфейс на React (Vite чи Next.js): дизайн без макета, анімації на Motion, стиль Apple, поведінка на телефоні як у додатка (PWA)",
+      "keywords": ["frontend", "react", "next.js", "vite", "інтерфейс", "дизайн", "лендинг", "ui", "анімація", "motion", "framer-motion", "apple", "ios", "матове скло", "pwa", "safe area", "мобільна версія"],
       "signals": {
         "manifestDeps": [{"file": "package.json", "pattern": "(?s)\\A(?=.*\"react\"\\s*:)(?=.*\"(vite|next)\"\\s*:)"}]
       },

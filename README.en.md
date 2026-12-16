@@ -206,7 +206,7 @@ A pack is a set of skills for one domain. After install every pack is in `~/.cla
 | Pack | When to enable | What is inside |
 |---|---|---|
 | `python` | a project with Python code | the reviewer `python:python-reviewer`, the stack on uv, ruff and pyright, tests on pytest, the database on SQLAlchemy and Alembic, background workers, APIs on FastAPI |
-| `frontend` | web UI on React (Vite or Next.js) | the design of a page that comes with no mockup, animation with Motion |
+| `frontend` | web UI on React (Vite or Next.js) | the design of a page that comes with no mockup, animation with Motion, an Apple-style look, a web app that behaves on a phone like an installed one |
 | `mobile-expo` | an app on Expo or React Native | navigation, native UI, animation, builds and store releases with EAS, updates, tests; the remote Expo MCP server |
 | `marketing` | the site or landing page of a product | product context, copy, conversion, SEO, schema.org, site structure, analytics |
 | `devops` | server and delivery | a security audit of a server and Docker, CI in GitHub Actions and GitLab CI, a release with health checks and a rollback |
