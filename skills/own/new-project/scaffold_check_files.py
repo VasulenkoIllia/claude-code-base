@@ -302,16 +302,17 @@ def top_block(text, key):
     return entries
 
 
-def check_pnpm(files, versions, db, label):
+def check_pnpm(files, versions, kind, db, label):
     """The pnpm of versions.json in packageManager; pnpm-workspace.yaml holds only its own keys: it stops on an install
     script nobody decided on, lets none run, and keeps a global dangerouslyAllowAllBuilds from lifting the stop;
-    overrides (db types only) stand there too, since pnpm reads no overrides from package.json."""
+    overrides (those of the db types, those of Nest) stand there too, since pnpm reads none from package.json."""
     fails = []
     pkg = json.loads(files['package.json'])
     if pkg.get('packageManager') != 'pnpm@%s' % versions['pnpm']:
         fails.append('%s: package.json packageManager is not pnpm@%s' % (label, versions['pnpm']))
     workspace = files.get('pnpm-workspace.yaml', '')
-    wanted = versions['overrides'] if db == 'prisma' else {}
+    wanted = dict(versions['overrides'] if db == 'prisma' else {})
+    wanted.update(versions['nest_overrides'] if kind == 'nest' else {})
     keys = re.findall(r'^([^#\s][^:]*):', workspace, re.M)  # quoted keys too; a comment line starts with #
     wanted_keys = list(WORKSPACE_KEYS) + (['overrides'] if wanted else [])
     if keys != wanted_keys or not re.search(r'^strictDepBuilds: true$', workspace, re.M) \
@@ -323,7 +324,8 @@ def check_pnpm(files, versions, db, label):
         fails.append('%s: pnpm-workspace.yaml allowBuilds must list each package with a script as false, got %s'
                      % (label, builds))
     if 'overrides' in pkg or (top_block(workspace, 'overrides') or {}) != wanted:
-        fails.append('%s: overrides must stand in pnpm-workspace.yaml as in versions.json (db types only)' % label)
+        fails.append('%s: overrides must stand in pnpm-workspace.yaml as in versions.json (overrides in the db types, '
+                     'nest_overrides in Nest)' % label)
     return fails
 
 
@@ -398,7 +400,7 @@ def check_files(sc, files, versions, kind, db, brief=False, modules=()):
                          'arguments to the last command)' % label)
         if not scripts.get('db:down', '').endswith(' down'):
             fails.append('%s: db:down must be a plain compose down (the data volume stays)' % label)
-    fails += check_pnpm(files, versions, db, label)
+    fails += check_pnpm(files, versions, kind, db, label)
     card = files.get('CLAUDE.local.md', '')
     for field in CARD_FIELDS:
         m = re.search(r'^%s(.*)$' % re.escape(field), card, re.M)

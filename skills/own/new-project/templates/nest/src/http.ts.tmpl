@@ -1,5 +1,6 @@
 import { FastifyAdapter } from "@nestjs/platform-fastify";
-// package.json names fastify at the version @nestjs/platform-fastify pins: a single copy, the one the adapter runs
+// package.json names fastify at the version the adapter gets (overrides in pnpm-workspace.yaml, else its own pin): a
+// single copy, the one the adapter runs
 import type { FastifyRequest } from "fastify";
 
 // The HTTP setup of main.ts, shared with the tests so that they run the app the way production does

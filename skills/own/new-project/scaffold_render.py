@@ -98,8 +98,8 @@ def load_versions():
         raise ScaffoldError('versions.json: %s' % e) from e
     if not isinstance(data, dict):
         raise ScaffoldError('versions.json: not a JSON object')
-    missing = [k for k in ('_checked', 'node', 'pnpm', 'nest_fastify', 'postgres', 'pgvector_image', 'packages',
-                           'overrides') if k not in data]
+    missing = [k for k in ('_checked', 'node', 'pnpm', 'nest_fastify', 'nest_overrides', 'postgres', 'pgvector_image',
+                           'packages', 'overrides') if k not in data]
     if missing:
         raise ScaffoldError('versions.json: no %s' % ', '.join(missing))
     return data
@@ -153,8 +153,8 @@ def major(versions, package):
 
 
 def package_versions(kind, versions):
-    # Nest names fastify at the version its adapter pins: pnpm resolves an import only from package.json, and the
-    # same version keeps a single copy, the one the Fastify types describe
+    # Nest names fastify at the version its adapter gets (its pin, or nest_overrides): pnpm resolves an import only
+    # from package.json, and the same version keeps a single copy, the one the Fastify types describe
     pkgs = versions['packages']
     return dict(pkgs, fastify=versions['nest_fastify']) if kind == 'nest' else pkgs
 
@@ -222,6 +222,11 @@ def yaml_key(name):
     return name if PLAIN_YAML_KEY.fullmatch(name) else "'%s'" % name
 
 
+def overrides_of(kind, db, versions):
+    """The pnpm overrides of a type: those of Prisma in the db types, those of the Nest adapter in Nest."""
+    return {**(versions['overrides'] if db == 'prisma' else {}), **(versions['nest_overrides'] if kind == 'nest' else {})}
+
+
 def workspace_yaml(kind, db, versions):
     """pnpm-workspace.yaml: pnpm 11 and later read only auth and registry settings from .npmrc, the rest from here."""
     builds = builds_of(kind, db)
@@ -233,7 +238,7 @@ def workspace_yaml(kind, db, versions):
              'dangerouslyAllowAllBuilds: false',
              'allowBuilds:' + ('' if builds else ' {}')]
     lines += ['  %s: false  # %s' % (yaml_key(name), BUILDS_OFF[name]) for name in builds]
-    overrides = versions['overrides'] if db == 'prisma' else {}
+    overrides = overrides_of(kind, db, versions)
     if overrides:
         lines.append('overrides:')
         lines += ['  %s: %s' % (yaml_key(name), version) for name, version in sorted(overrides.items())]

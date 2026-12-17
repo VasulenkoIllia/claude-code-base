@@ -1,4 +1,4 @@
-import type { UserFromGetMe } from "grammy/types";
+import type { BotFullInfo } from "grammy/types";
 import { describe, expect, it } from "vitest";
 import { createBot } from "./bot.js";
 
@@ -17,7 +17,10 @@ const BOT_INFO = {
   allows_users_to_create_topics: false,
   can_manage_bots: false,
   supports_join_request_queries: false,
-} satisfies UserFromGetMe;
+  supports_guest_queries: false,
+  needs_inline_query_location: false,
+  has_topic_sidebar: false,
+} satisfies BotFullInfo;
 
 describe("createBot", () => {
   it("answers /start", async () => {

@@ -31,7 +31,7 @@
 - `pnpm run dev`
 {{#nest}}
 - Нова фіча: `pnpm exec nest g module <фіча>`, потім `pnpm exec nest g controller <фіча>` і `pnpm exec nest g service <фіча>`. Файли й тести (`*.spec.ts`) лягають у `src/<фіча>/`, модуль сам додається в `src/app.module.ts`. `nest g resource` не беремо: він сам ставить пакет без точної версії.
-- `fastify` у `package.json` стоїть у версії, яку закріплює `@nestjs/platform-fastify`: типи з `fastify` описують ту копію, що працює. Оновлювати обидва разом, інакше pnpm поставить другу копію fastify.
+- `fastify` у `package.json` стоїть у версії, яку отримує `@nestjs/platform-fastify`: це рядок `fastify` в `overrides` файла `pnpm-workspace.yaml`, а без нього та, яку закріплює сам адаптер. Типи з `fastify` описують ту копію, що працює. Оновлюючи адаптер, приберіть цей рядок, якщо адаптер уже закріплює цю версію чи новішу, і поставте в `package.json` його версію, інакше pnpm поставить другу копію fastify.
 {{/nest}}
 {{#web}}
 - В іншому терміналі `pnpm run dev:web` і відкрити адресу, яку покаже Vite.

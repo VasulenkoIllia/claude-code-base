@@ -37,6 +37,13 @@ One package per step, or a set that moves together (react with react-dom and the
 @prisma/client, the @nestjs packages), to the exact version of versions.json: its breaking changes first, then the code
 they need. A major the peer ranges of the others don't allow yet waits (versions.json `_typescript`).
 
+Overrides come in the same step as the package that pins the vulnerable one, not before it: prisma at the version of
+versions.json takes its `overrides`, the @nestjs packages take its `nest_overrides` (the notes `_overrides` and
+`_nest_overrides` say why and until when). pnpm 11 and later read them only from the `overrides` block of
+`pnpm-workspace.yaml`, so lines of `pnpm.overrides` in package.json move there; npm reads `overrides` of package.json.
+A line the project took from the standard goes once its package is at a version of the standard that no longer needs
+it (`pnpm why <package>` shows the version left); any other override is the owner's, it stays.
+
 ## Each step
 - Its own commit before the next step: the staged list to the owner, the commit on their word (global rules), message
   in the style of the project's log.

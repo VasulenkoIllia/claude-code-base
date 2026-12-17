@@ -185,7 +185,8 @@ def commits(top, since, now):
             if ts <= now + SLACK_S and m.group(3).startswith('commit') and m.group(1) not in found:
                 found.append(m.group(1))
         return found
-    rc, out = git(['log', '-1', '--format=%H%x09%ct', 'HEAD', '--'], top, 1.0)
+    # No HEAD in the command: with it a repo with no commit yet and a broken branch get the same "bad revision 'HEAD'"
+    rc, out = git(['log', '-1', '--format=%H%x09%ct', '--'], top, 1.0)
     parts = out.strip().split('\t')
     if rc == 0 and len(parts) == 2 and parts[1].isdigit() and since <= int(parts[1]) <= now + SLACK_S:
         return [parts[0]]

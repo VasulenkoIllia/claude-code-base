@@ -11,7 +11,7 @@
 #   db types also run the local path on a free POSTGRES_PORT: db:up, db:migrate (the client gets the new model),
 #   db:down (the data volume stays);
 #   http and integration exit 0 on SIGTERM, and the app logs no error line during the run;
-#   nest keeps a single fastify, the adapter's, and passes the check again with a feature from
+#   nest keeps a single fastify, the one its adapter gets, and passes the check again with a feature from
 #   `nest g module|controller|service` (its spec files run,
 #   dist has none) and answers /health from `pnpm run dev` (Nest CLI on tsc: the decorator metadata survives);
 #   api answers /health from `pnpm run dev` (Node's watch mode, tsx as the loader), and one Ctrl+C sent to the whole
@@ -238,13 +238,17 @@ dev_node() {  # api: `pnpm run dev` answers on a free port. One Ctrl+C reaches t
   dev_up "$url" || ok=1
   # Headers not finished yet: closing the server has to wait for the rest of this request
   if [ "$ok" -eq 0 ] && { exec 3<>"/dev/tcp/127.0.0.1/$port"; } 2>/dev/null; then
+    trap '' PIPE   # a write to a socket the app has closed is a FAIL line below, not a silent exit 141
     printf 'GET /health HTTP/1.1\r\nHost: localhost\r\n' >&3
+    # Until the app has read this half, the connection counts as idle and a shutdown closes it (a false FAIL 16.12.2026)
+    sleep 1
     kill -INT -- "-$dev_pid" 2>/dev/null
     sleep 2
     kill -0 -- "-$dev_pid" 2>/dev/null || { echo "    Ctrl+C killed pnpm run dev while a request was open"; ok=1; }
     printf 'Connection: close\r\n\r\n' >&3 2>/dev/null
     IFS= read -r -t 5 answer <&3 2>/dev/null
     exec 3<&-
+    trap - PIPE
     [[ $answer == "HTTP/1.1 "* ]] || { echo "    the open request got no answer"; ok=1; }
   else
     [ "$ok" -ne 0 ] || { echo "    could not open a request to pnpm run dev"; ok=1; }
@@ -296,9 +300,9 @@ pnpm_settings() {  # pnpm reads the standard's pnpm-workspace.yaml: an unlisted 
     || { echo "    pnpm $(pnpm --version) runs, not $(jq -r .packageManager package.json) of package.json"; return 1; }
 }
 
-one_fastify() {  # nest: package.json names fastify at the pin of @nestjs/platform-fastify, so pnpm keeps one copy
+one_fastify() {  # nest: package.json names fastify at the version the adapter gets (its pin or the override): one copy
   [ "$(grep -oE '^  fastify@[^:(]+' pnpm-lock.yaml | sort -u | grep -c .)" = 1 ] \
-    || { echo "    pnpm-lock.yaml has no fastify or two: nest_fastify in versions.json is not the adapter's pin"; return 1; }
+    || { echo "    pnpm-lock.yaml has no fastify or two: nest_fastify in versions.json is not what the adapter gets"; return 1; }
 }
 
 image_lean() {  # the runtime image holds the pnpm layout of production dependencies only (vitest and typescript are dev

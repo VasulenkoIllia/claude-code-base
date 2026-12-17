@@ -286,8 +286,10 @@ def self_check(sc):
         fails += f
         used |= u
     fails += ['versions.json: %s is used by no project type' % p for p in sorted(set(versions['packages']) - used)]
-    fails += ['versions.json: override %s %s is not exact' % (p, v) for p, v in versions['overrides'].items()
-              if not EXACT.match(v)]
+    fails += ['versions.json: override %s %s is not exact' % (p, v) for key in ('overrides', 'nest_overrides')
+              for p, v in versions[key].items() if not EXACT.match(v)]
+    if versions['nest_overrides'].get('fastify', versions['nest_fastify']) != versions['nest_fastify']:
+        fails.append('versions.json: nest_fastify is not the fastify of nest_overrides: Nest would get two copies')
     fails += check_node_lines(versions)
     fails += check_tree(sc) + check_guards(sc) + check_parity(rendered) + check_skill_files(sc) \
         + check_brief_check(brief_docs) + check_modes(sc, versions, plain) + check_monorepo(sc, versions) \

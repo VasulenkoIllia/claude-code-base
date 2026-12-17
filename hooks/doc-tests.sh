@@ -261,6 +261,11 @@ commit "$D" api/routes.ts
 fires docs-in-git "$(inp $P "$D" "$C")" 'api/routes.ts' '!outside git'
 commit "$N" cmd/run.go
 fires no-reflog "$(inp $P "$N" "$C")" 'cmd/run.go'
+# a repo with no commit yet (a new project before its first one, 16.12.2026): an answer, no line in the error log
+quiet no-commit-yet "$(inp $P "$E" "$C")" 'no commit in the window'
+: >"$E/.git/refs/heads/main"   # a broken branch is no such answer
+errcase broken-branch ' HookError git log rc=128' "$H/doc-reminder.sh" "$(inp $P "$E" "$C")"
+rm "$E/.git/refs/heads/main"
 commit "$E" main.rs
 fires root-commit "$(inp $P "$E" "$C")" 'main.rs'
 tick; fg -C "$D" checkout -q -b side && commit "$D" api/side.ts && tick && fg -C "$D" checkout -q main &&
