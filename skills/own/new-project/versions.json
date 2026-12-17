@@ -16,11 +16,14 @@
   },
   "pnpm": "12.14.0",
   "_pnpm": "packageManager of every project, checked on 2026-11-03: 12.14.0 of 2026-10-15 (12.15.0 of 2026-10-21 is too new). Node 25 and later ship no corepack: Docker installs this version with npm install --global --allow-scripts=pnpm, so pnpm's own install script links its native binary (npm 11.20 of Node 26 runs a script left out of allow-scripts with a warning, a later npm may skip it); a pnpm of another version downloads it itself (pmOnFail: download). pnpm 11 and later read only auth and registry settings from .npmrc, the rest from pnpm-workspace.yaml.",
+  "_vite": "A security fix of 2026-12-16 between full checks (_checked stays): 8.3.8 of 2026-11-11, the last 8.3.x; 8.3.0-8.3.6 have GHSA-p4f5-76q4-ffq7 (CRITICAL, remote code execution through a dev server open to the network, fixed in 8.3.7 of 2026-11-09). 8.4 is left to the next full check.",
   "postgres": "18",
   "pgvector_image": "pgvector/pgvector:0.8.7-pg18-trixie",
   "_pgvector": "Docker Hub tag of 2026-10-01 for module pgvector: the same Postgres major as above, Debian based, there is no Alpine image. The module's compose files take it instead of the postgres image.",
-  "_overrides": "pnpm overrides (pnpm-workspace.yaml) for a vulnerable transitive package of a release, an exact fixed version at least two weeks old, dropped once a release ships the fix. Empty since Prisma 7.10.1, which pins deepmerge-ts 8.0.2 and mysql2 3.24.4 itself (osv clean on 2026-10-30).",
-  "overrides": {},
+  "_overrides": "pnpm overrides (pnpm-workspace.yaml) for a vulnerable transitive package of a release, an exact fixed version at least two weeks old, dropped once a release ships the fix. effect, checked on 2026-12-16: @prisma/config 7.10.1 (the newest 7.x) pins effect 3.20.0, which has GHSA-7589-6fvf-x4pw (HIGH, ReDoS in Schema.TemplateLiteral, fixed in 3.22.1 of 2026-07-30); drop it once the prisma of packages below pins effect 3.22.1 or newer itself.",
+  "overrides": {
+    "effect": "3.22.1"
+  },
   "packages": {
     "@eslint/js": "10.0.1",
     "@fastify/static": "10.1.6",
@@ -50,7 +53,7 @@
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "typescript-eslint": "8.71.2",
-    "vite": "8.3.4",
+    "vite": "8.3.8",
     "vitest": "5.0.5"
   }
 }
