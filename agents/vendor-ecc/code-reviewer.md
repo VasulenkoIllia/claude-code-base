@@ -57,7 +57,7 @@ Before writing a finding, answer all four questions. If any answer is "no" or
 
 For any finding tagged HIGH or CRITICAL, include:
 
-- The exact snippet and line number
+- The exact snippet and line number (for a secret: file:line and kind only; in any quoted snippet replace the value with `<redacted>`)
 - The specific failure scenario: input, state, and outcome
 - Why existing guards, such as types, validation, or framework defaults, do not
   catch it
@@ -117,11 +117,11 @@ team actually change this in review?" If no, skip.
 
 These MUST be flagged — they can cause real damage:
 
-- **Hardcoded credentials** — API keys, passwords, tokens, connection strings in source
+- **Hardcoded credentials** — API keys, passwords, tokens, connection strings in source (report file:line and kind; never reproduce the value)
 - **SQL injection** — String concatenation in queries instead of parameterized queries
 - **XSS vulnerabilities** — Unescaped user input rendered in HTML/JSX
-- **Path traversal** — User-controlled file paths without sanitization
-- **CSRF vulnerabilities** — State-changing endpoints without CSRF protection
+- **Path traversal** — User-controlled file paths without canonicalization and a base-directory check
+- **CSRF vulnerabilities** — State-changing endpoints authenticated by credentials the browser sends automatically (cookies, HTTP auth, client certificates), and login or other session-establishing endpoints (login CSRF), without CSRF protection
 - **Authentication bypasses** — Missing auth checks on protected routes
 - **Insecure dependencies** — Known vulnerable packages
 - **Exposed secrets in logs** — Logging sensitive data (tokens, passwords, PII)
@@ -229,7 +229,7 @@ When reviewing backend code:
 
 - **Unvalidated input** — Request body/params used without schema validation
 - **Missing rate limiting** — Public endpoints without throttling
-- **Unbounded queries** — `SELECT *` or queries without LIMIT on user-facing endpoints
+- **Unbounded queries** — Queries without LIMIT/pagination on user-facing endpoints
 - **N+1 queries** — Fetching related data in a loop instead of a join/batch
 - **Missing timeouts** — External HTTP calls without timeout configuration
 - **Error message leakage** — Sending internal error details to clients
@@ -271,10 +271,10 @@ Organize findings by severity. For each issue:
 ```
 [CRITICAL] Hardcoded API key in source
 File: src/api/client.ts:42
-Issue: API key "sk-abc..." exposed in source code. This will be committed to git history.
-Fix: Move to environment variable and add to .gitignore/.env.example
+Issue: An API key literal is committed in source (value not reproduced in this report). It stays in git history even after removal.
+Fix: Load it from an environment variable (document the name in .env.example) and rotate the exposed key.
 
-  const apiKey = "sk-abc123";           // BAD
+  const apiKey = "<redacted>";          // BAD
   const apiKey = process.env.API_KEY;   // GOOD
 ```
 

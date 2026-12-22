@@ -1,4 +1,4 @@
-# database-migrations: upstream ECC 2d515e4 skills/database-migrations -> repo skills/vendor-ecc/database-migrations
+# database-migrations: upstream ECC 40de59a skills/database-migrations -> repo skills/vendor-ecc/database-migrations
 # apply: patch -p1 --dry-run -d <tree with upstream at the repo path> < this file
 diff -ruN a/skills/vendor-ecc/database-migrations/SKILL.md b/skills/vendor-ecc/database-migrations/SKILL.md
 --- a/skills/vendor-ecc/database-migrations/SKILL.md
@@ -39,33 +39,46 @@ diff -ruN a/skills/vendor-ecc/database-migrations/SKILL.md b/skills/vendor-ecc/d
  Before applying any migration:
  
 -- [ ] Migration has both UP and DOWN (or is explicitly marked irreversible)
- - [ ] No full table locks on large tables (use concurrent operations)
--- [ ] New columns have defaults or are nullable (never add NOT NULL without default)
-+- [ ] New columns have defaults or are nullable; NOT NULL on a large or hot table via `CHECK (col IS NOT NULL) NOT VALID` → `VALIDATE CONSTRAINT` → `SET NOT NULL` (see below)
+-- [ ] Lock modes and expected hold times reviewed; use concurrent operations where supported
+-- [ ] On populated tables, new columns are nullable or have defaults compatible with their constraints
++- [ ] Lock modes and expected hold times reviewed; no table rewrite or full scan under ACCESS EXCLUSIVE on a large or hot table; use concurrent operations where supported
++- [ ] On populated tables, new columns are nullable or have defaults compatible with their constraints; NOT NULL on a large or hot table via `CHECK (col IS NOT NULL) NOT VALID` → `VALIDATE CONSTRAINT` → `SET NOT NULL` (see below)
 +- [ ] `lock_timeout` set for DDL on a large or hot table
-+- [ ] Before a DROP or SET NOT NULL that depends on a backfill: the backfill is done and verified (count of rows where the new column IS NULL or differs = 0) and a backup is taken
++- [ ] Before a DROP or SET NOT NULL that depends on a backfill: the backfill is done and verified and a backup is taken. SET NOT NULL: 0 rows where the column IS NULL. Dropping a renamed column: the last `new IS DISTINCT FROM old` count taken while both columns were still written was 0 (it is not 0 once new-only writes start)
  - [ ] Indexes created concurrently (not inline with CREATE TABLE for existing tables)
 -- [ ] Data backfill is a separate migration from schema change
  - [ ] Tested against a copy of production data
  - [ ] Rollback plan documented
  
-@@ -53,6 +54,26 @@
- -- This locks the table and rewrites every row
- ```
+@@ -59,20 +60,29 @@
+ Keep the transaction short and use an appropriate `lock_timeout` to bound lock
+ acquisition waits. A volatile default such as `clock_timestamp()` requires a
+ table rewrite; the PostgreSQL 11+ fast path applies to non-volatile defaults.
+-Adding a `NOT NULL` column without a default can succeed on an empty table.
++Adding a `NOT NULL` column without a default can succeed on an empty table, so a
++green run on an empty dev or CI database proves nothing about production.
  
+-Run the self-checking [reproduction SQL](examples/postgres-add-column.sql) on
+-PostgreSQL 11+:
 +### Setting NOT NULL on a Large Table
-+
+ 
+-```bash
+-psql -X -v ON_ERROR_STOP=1 -f examples/postgres-add-column.sql
+-```
 +After the backfill is verified. Each step is its own migration (own transaction):
-+
+ 
+-It uses a temporary table, rolls back the ALTERs, and drops the fixture, checking
+-lock acquisition, rewrites, and the expected constraint violation.
 +```sql
 +-- Migration A: instant, no scan
 +SET lock_timeout = '5s';
 +ALTER TABLE users ADD CONSTRAINT users_role_not_null CHECK (role IS NOT NULL) NOT VALID;
-+
+ 
+-Reference: [PostgreSQL ALTER TABLE](https://www.postgresql.org/docs/current/sql-altertable.html).
 +-- Migration B: scans the table without blocking reads or writes
 +SET lock_timeout = '5s';
 +ALTER TABLE users VALIDATE CONSTRAINT users_role_not_null;
-+
+ 
 +-- Migration C: PG12+ uses the validated CHECK, so SET NOT NULL does not scan;
 +-- then the helper CHECK is dropped
 +SET lock_timeout = '5s';
@@ -76,26 +89,121 @@ diff -ruN a/skills/vendor-ecc/database-migrations/SKILL.md b/skills/vendor-ecc/d
  ### Adding an Index Without Downtime
  
  ```sql
-@@ -74,13 +95,15 @@
- -- Step 1: Add new column (migration 001)
+@@ -88,68 +98,74 @@
+ 
+ ### Renaming a Column (Zero-Downtime)
+ 
+-For a pure rename (both columns represent the same value), use expand-contract.
+-Keep `username` authoritative until the read cutover:
++Never rename a column directly in production (`RENAME COLUMN` breaks the running
++app version). For a pure rename (both columns represent the same value), use
++expand-contract and keep `username` authoritative until the read cutover. The
++steps are separate releases, not one script: never put them into one migration
++file or run the block as a whole.
+ 
+ ```sql
+ -- Step 1: Expand (migration 001)
++SET lock_timeout = '5s';
  ALTER TABLE users ADD COLUMN display_name TEXT;
  
---- Step 2: Backfill data (migration 002, data migration)
--UPDATE users SET display_name = username WHERE display_name IS NULL;
-+-- Step 2: Backfill existing rows with a separate batched script, not a migration
-+-- (batched pattern in "Large Data Migrations" below)
+ -- Step 2: Deploy app v2: read username, write BOTH columns atomically.
+ -- Cover every INSERT/UPDATE path, including jobs, imports, and admin tools.
+ -- Drain old-only writers and their in-flight transactions before backfilling.
  
- -- Step 3: Update application code to read/write both columns
- -- Deploy application changes
+--- Step 3: Backfill in bounded primary-key ranges (separate data migration).
+--- Example range; advance bounds to cover every existing id.
+-BEGIN;
+-SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+-SET LOCAL lock_timeout = '2s';
++-- Step 3: Backfill existing rows with a separate batched script (principle 3),
++-- not a migration. Walk key ranges past the last id (an empty range does not
++-- mean done); the IS NULL loop under "Large Data Migrations" does not repair
++-- stale non-NULL values. Each batch is its own transaction with a short
++-- lock_timeout and copies the row's current value in the same UPDATE; save
++-- progress only after COMMIT, retry a failed batch. The range below assumes an
++-- integer key: start below the smallest id; uuid/cuid keys: page in key order.
+ UPDATE users SET display_name = username
+-WHERE id > 0 AND id <= 10000
++WHERE id > 0 AND id <= 10000 -- example range; advance the bounds over every id
+   AND display_name IS DISTINCT FROM username;
+-COMMIT;
  
---- Step 4: Stop writing to old column, drop it (migration 003)
-+-- Step 4: Before the drop: backfill verified (this count is 0) and a backup taken
-+SELECT count(*) FROM users WHERE display_name IS DISTINCT FROM username;
-+-- Then stop writing to old column, drop it (migration 002)
+ -- Step 4: Validate AFTER all ranges complete, while dual writes continue.
+ -- Require zero mismatches before switching reads.
+ SELECT count(*) AS mismatched_rows FROM users
+ WHERE display_name IS DISTINCT FROM username;
+ 
+--- Step 5: Deploy app v3: read display_name, still write BOTH columns.
+--- Keep dual writes throughout the rollback window.
++-- Step 5: Build the indexes the new reads need on display_name with CREATE
++-- [UNIQUE] INDEX CONCURRENTLY (one statement per migration file, outside a
++-- transaction). A unique constraint has no CONCURRENTLY form: build the unique
++-- index first, then ADD CONSTRAINT ... UNIQUE USING INDEX. Check the index is
++-- valid, then deploy app v3: read display_name, still write BOTH columns. Keep
++-- dual writes throughout the rollback window.
+ 
+--- Step 6: After the rollback window, stop backfill/reconciliation workers.
+--- Transfer required constraints/indexes/dependencies to the new column.
+--- Make old-column constraints compatible with new-only INSERTs/UPDATEs.
+--- Drain non-app readers of username and their in-flight transactions first.
+--- Then deploy app v4 using ONLY display_name; drain remaining old-column users.
++-- Step 6: End of the rollback window. Re-run the step 4 count while v3 still
++-- writes both columns: it must be 0. If not, stop, find the writer that skips a
++-- column and reconcile those rows; do not rerun the step 3 UPDATE (after the
++-- read cutover either column may be newer). Then stop backfill/reconciliation
++-- workers, transfer the remaining constraints/dependencies to the new column,
++-- make old-column constraints compatible with new-only INSERTs/UPDATEs, drain
++-- non-app readers of username and their in-flight transactions, deploy app v4
++-- using ONLY display_name and drain remaining old-column users.
++-- Prisma and Drizzle read every column their schema declares, and removing the
++-- field makes the next generated migration DROP the column. For v4 hide
++-- username from the client without dropping it: Prisma: mark the field
++-- `@ignore`; Drizzle: remove the property and move the generated DROP COLUMN
++-- out of that release into a `drizzle-kit generate --custom` migration for step 7.
+ 
+--- Step 7: Contract in a separate migration after checking dependencies.
++-- Step 7: Contract. Create the DROP migration (002) only now, in its own later
++-- release: a deploy applies every pending migration at once. Needs: dependencies
++-- checked, the step 6 count was 0, a backup is taken.
++SET lock_timeout = '5s';
  ALTER TABLE users DROP COLUMN username;
  ```
  
-@@ -91,9 +114,6 @@
+-Commit each range independently; checkpoint only after commit and retry failed
+-batch transactions. Choose bounds for the actual key space (including zero or
+-negative IDs if present). `IS DISTINCT FROM` repairs stale non-NULL values and
+-handles NULL pairs without repeatedly updating them. Do not fetch `username`
+-into application memory and later write that stale snapshot: copy the target
+-row's current value in the same `UPDATE`. At Read Committed, concurrent updates
+-serialize on the row and PostgreSQL rechecks the predicate after waiting.
++`IS DISTINCT FROM` repairs stale non-NULL values and handles NULL pairs without
++repeatedly updating them. Do not fetch `username` into application memory and
++later write that stale snapshot. Deploying dual writes does not repair earlier
++drift by itself: drain old-only writers before the backfill and validate parity
++before the read cutover. Once new-only writes start, never run the step 3 UPDATE
++again: it overwrites newer values with stale or NULL ones, and the count is no
++longer expected to be 0; do not roll back to old readers without a
++reconciliation plan.
+ 
+-Deploying dual writes does not repair earlier drift by itself. Finish draining
+-old-only writers before backfill, and validate parity before read cutover. Once
+-new-only writes start, the old column may be stale: do not restart this backfill
+-or roll back to old readers without a reconciliation plan. The timeline below
+-represents deployment gates, not guaranteed elapsed time or lock-free DDL.
+-
+-The [self-checking SQL example](examples/postgres-column-rename.sql) reproduces
+-the stale-value failure and verifies reconciliation, retries, and NULL handling:
+-
+-```bash
+-psql -X -v ON_ERROR_STOP=1 -f examples/postgres-column-rename.sql
+-```
+-
+-Reference: [PostgreSQL Read Committed behavior](https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED).
+-
+ ### Removing a Column Safely
+ 
+ ```sql
+@@ -157,9 +173,6 @@
  -- Step 2: Deploy application without the column reference
  -- Step 3: Drop column in next migration
  ALTER TABLE orders DROP COLUMN legacy_status;
@@ -105,7 +213,7 @@ diff -ruN a/skills/vendor-ecc/database-migrations/SKILL.md b/skills/vendor-ecc/d
  ```
  
  ### Large Data Migrations
-@@ -102,7 +122,8 @@
+@@ -168,7 +181,8 @@
  -- BAD: Updates all rows in one transaction (locks table)
  UPDATE users SET normalized_email = LOWER(email);
  
@@ -115,7 +223,7 @@ diff -ruN a/skills/vendor-ecc/database-migrations/SKILL.md b/skills/vendor-ecc/d
  DO $$
  DECLARE
    batch_size INT := 10000;
-@@ -114,6 +135,7 @@
+@@ -180,6 +194,7 @@
      WHERE id IN (
        SELECT id FROM users
        WHERE normalized_email IS NULL
@@ -123,7 +231,7 @@ diff -ruN a/skills/vendor-ecc/database-migrations/SKILL.md b/skills/vendor-ecc/d
        LIMIT batch_size
        FOR UPDATE SKIP LOCKED
      );
-@@ -162,7 +184,7 @@
+@@ -228,7 +243,7 @@
  
  ### Custom SQL Migration
  
@@ -132,10 +240,12 @@ diff -ruN a/skills/vendor-ecc/database-migrations/SKILL.md b/skills/vendor-ecc/d
  
  ```bash
  # Create empty migration, then edit the SQL manually
-@@ -205,190 +227,6 @@
+@@ -269,192 +284,8 @@
+   createdAt: timestamp("created_at").notNull().defaultNow(),
+   updatedAt: timestamp("updated_at").notNull().defaultNow(),
  });
- ```
- 
+-```
+-
 -## Kysely (TypeScript/Node.js)
 -
 -### Workflow (kysely-ctl)
@@ -186,8 +296,8 @@ diff -ruN a/skills/vendor-ecc/database-migrations/SKILL.md b/skills/vendor-ecc/d
 -export async function down(db: Kysely<any>): Promise<void> {
 -  await db.schema.dropTable('user_profile').execute()
 -}
--```
--
+ ```
+ 
 -### Programmatic Migrator
 -
 -```typescript
@@ -323,32 +433,45 @@ diff -ruN a/skills/vendor-ecc/database-migrations/SKILL.md b/skills/vendor-ecc/d
  ## Zero-Downtime Migration Strategy
  
  For critical production changes, follow the expand-contract pattern:
-@@ -397,7 +235,7 @@
- Phase 1: EXPAND
+@@ -464,39 +295,42 @@
    - Add new column/table (nullable or with default)
-   - Deploy: app writes to BOTH old and new
--  - Backfill existing data
-+  - Backfill existing data (separate batched script, not a migration)
+   - Deploy: app reads OLD, writes BOTH atomically
+   - Drain old-only writers and in-flight transactions
+-  - Backfill in committed batches, then verify parity
++  - Backfill in committed batches (separate batched script, not a migration), then verify parity
  
  Phase 2: MIGRATE
-   - Deploy: app reads from NEW, writes to BOTH
-@@ -405,6 +243,7 @@
+-  - Deploy: app reads from NEW, writes to BOTH
++  - Indexes the new reads need exist on NEW; deploy: app reads from NEW, writes to BOTH
+   - Monitor parity and retain dual writes throughout the rollback window
  
  Phase 3: CONTRACT
-   - Deploy: app only uses NEW
-+  - Before the drop: backfill verified (rows where NEW IS NULL or differs = 0), backup taken
-   - Drop old column/table in separate migration
+-  - End rollback window; stop backfill and migrate constraints/dependencies
++  - End rollback window: parity count still 0 while both are written; stop backfill, migrate constraints/dependencies to NEW and relax those on OLD so new-only writes succeed
+   - Drain non-app old-column readers and their in-flight transactions
+   - Deploy: app only uses NEW; drain remaining old-column users
+-  - Drop old column/table in separate migration
++  - Before the drop: the last parity count taken under dual writes was 0, backup taken
++  - Drop old column/table in a separate migration and a later release
  ```
  
-@@ -413,18 +252,18 @@
+ ### Timeline Example
+ 
++Days are illustrative: each line waits for the previous one to be verified.
++
  ```
  Day 1: Migration adds new_status column (nullable)
- Day 1: Deploy app v2 — writes to both status and new_status
--Day 2: Run backfill migration for existing rows
-+Day 2: Run the batched backfill script for existing rows (not a migration)
- Day 3: Deploy app v3 — reads from new_status only
--Day 7: Migration drops old status column
-+Day 7: Backfill check is 0 and a backup is taken; migration drops old status column
+ Day 1: Deploy app v2 — reads status, writes both columns atomically
+-Day 2: Drain old-only writers; backfill in batches; require zero mismatches
+-Day 3: Deploy app v3 — reads new_status, still writes both columns
+-Day 7: End rollback window; stop backfill; migrate constraints/dependencies
++Day 2: Drain old-only writers; run the batched backfill script (not a migration); require zero mismatches
++Day 3: Indexes the new reads need exist on new_status; deploy app v3 — reads new_status, still writes both columns
++Day 7: End rollback window; parity count still 0; stop backfill; migrate constraints/dependencies, relax those on status for new-only writes
+ Day 7: Drain non-app old-column readers and their in-flight transactions
+ Day 7: Deploy app v4 — only uses new_status; drain remaining old-column users
+-Later: Separate migration drops status after all contract gates pass
++Later: A backup is taken; separate migration drops status after all contract gates pass
  ```
  
  ## Anti-Patterns
@@ -358,9 +481,141 @@ diff -ruN a/skills/vendor-ecc/database-migrations/SKILL.md b/skills/vendor-ecc/d
 -| Manual SQL in production | No audit trail, unrepeatable | Always use migration files |
 +| Manual SQL in production | No audit trail, unrepeatable | Migration files for schema; a data backfill is a repo script as in principle 3 |
  | Editing deployed migrations | Causes drift between environments | Create new migration instead |
--| NOT NULL without default | Locks table, rewrites all rows | Add nullable, backfill, then add constraint |
-+| NOT NULL without default | Locks table, rewrites all rows | Add nullable, backfill by batched script, then `CHECK (col IS NOT NULL) NOT VALID` → `VALIDATE CONSTRAINT` → `SET NOT NULL` |
+-| Adding NOT NULL column without default to populated table | Fails because existing rows would contain NULL | Add nullable, backfill, then set NOT NULL |
++| Adding NOT NULL column without default to populated table | Fails because existing rows would contain NULL | Add nullable, deploy code that always writes it, backfill by batched script, then `CHECK (col IS NOT NULL) NOT VALID` → `VALIDATE CONSTRAINT` → `SET NOT NULL` |
  | Inline index on large table | Blocks writes during build | CREATE INDEX CONCURRENTLY |
 -| Schema + data in one migration | Hard to rollback, long transactions | Separate migrations |
 +| Backfill inside a migration | Hard to rollback, long transactions, locks | Separate batched script outside the migration |
  | Dropping column before removing code | Application errors on missing column | Remove code first, drop column next deploy |
+diff -ruN a/skills/vendor-ecc/database-migrations/examples/postgres-add-column.sql b/skills/vendor-ecc/database-migrations/examples/postgres-add-column.sql
+--- a/skills/vendor-ecc/database-migrations/examples/postgres-add-column.sql
++++ /dev/null
+@@ -1,50 +0,0 @@
+--- PostgreSQL 11+; run with psql -X -v ON_ERROR_STOP=1 -f postgres-add-column.sql
+--- Do not use --single-transaction: fixture creation must commit before the lock check.
+--- Uses only a temporary table; rolls back ALTERs and drops the fixture.
+-\set ON_ERROR_STOP on
+-CREATE TEMP TABLE add_column_demo (id integer);
+-INSERT INTO add_column_demo VALUES (1), (2);
+-
+--- Commit fixture creation before checking the lock acquired by ALTER TABLE.
+-BEGIN;
+-
+-DO $$
+-DECLARE
+-    original_file oid := pg_relation_filenode('add_column_demo');
+-BEGIN
+-    ALTER TABLE add_column_demo ADD COLUMN avatar_url text;
+-    IF pg_relation_filenode('add_column_demo') <> original_file THEN
+-        RAISE EXCEPTION 'Nullable ADD COLUMN unexpectedly rewrote the table';
+-    END IF;
+-    IF NOT EXISTS (
+-        SELECT 1 FROM pg_locks
+-        WHERE relation = 'add_column_demo'::regclass
+-          AND pid = pg_backend_pid()
+-          AND mode = 'AccessExclusiveLock' AND granted
+-    ) THEN
+-        RAISE EXCEPTION 'Expected AccessExclusiveLock after ADD COLUMN';
+-    END IF;
+-    RAISE NOTICE 'PASS: nullable ADD COLUMN takes AccessExclusiveLock without a rewrite';
+-
+-    ALTER TABLE add_column_demo ADD COLUMN is_active boolean NOT NULL DEFAULT true;
+-    IF pg_relation_filenode('add_column_demo') <> original_file
+-       OR EXISTS (SELECT 1 FROM add_column_demo WHERE is_active IS DISTINCT FROM true) THEN
+-        RAISE EXCEPTION 'Expected constant default without a table rewrite';
+-    END IF;
+-    RAISE NOTICE 'PASS: constant default supplies existing rows without a rewrite';
+-
+-    BEGIN
+-        ALTER TABLE add_column_demo ADD COLUMN role text NOT NULL;
+-        RAISE EXCEPTION 'Expected NOT NULL violation on populated table';
+-    EXCEPTION WHEN not_null_violation THEN
+-        RAISE NOTICE 'PASS: NOT NULL without default fails with SQLSTATE 23502';
+-    END;
+-
+-    ALTER TABLE add_column_demo ADD COLUMN sampled_at timestamptz DEFAULT clock_timestamp();
+-    IF pg_relation_filenode('add_column_demo') = original_file THEN
+-        RAISE EXCEPTION 'Expected volatile default to rewrite the table';
+-    END IF;
+-    RAISE NOTICE 'PASS: volatile default rewrites the table';
+-END $$;
+-ROLLBACK;
+-DROP TABLE add_column_demo;
+diff -ruN a/skills/vendor-ecc/database-migrations/examples/postgres-column-rename.sql b/skills/vendor-ecc/database-migrations/examples/postgres-column-rename.sql
+--- a/skills/vendor-ecc/database-migrations/examples/postgres-column-rename.sql
++++ /dev/null
+@@ -1,74 +0,0 @@
+--- Run with psql -X -v ON_ERROR_STOP=1 -f postgres-column-rename.sql.
+--- Deterministic write interleavings; only a temporary table is modified.
+-\set ON_ERROR_STOP on
+-BEGIN;
+-CREATE TEMP TABLE rename_demo (
+-    id bigint PRIMARY KEY,
+-    username text,
+-    display_name text
+-);
+-INSERT INTO rename_demo VALUES (1, 'before', NULL), (2, NULL, NULL);
+-
+--- Old ordering: backfill completes while an old-only writer still exists.
+-UPDATE rename_demo SET display_name = username WHERE display_name IS NULL;
+-UPDATE rename_demo SET username = 'after' WHERE id = 1;
+--- Retrying a NULL-only backfill cannot repair the stale non-NULL value.
+-UPDATE rename_demo SET display_name = username WHERE display_name IS NULL;
+-DO $$
+-BEGIN
+-    IF NOT EXISTS (
+-        SELECT 1 FROM rename_demo
+-        WHERE id = 1 AND username = 'after' AND display_name = 'before'
+-    ) THEN
+-        RAISE EXCEPTION 'Expected stale value from backfill-before-dual-write ordering';
+-    END IF;
+-    RAISE NOTICE 'PASS: old ordering leaves a stale non-NULL value';
+-END $$;
+-
+--- Reconciliation must handle NULL mismatches in both directions as well.
+-INSERT INTO rename_demo VALUES (3, NULL, 'stale'), (4, 'source', NULL);
+-
+--- From here, assume all old-only writers and their transactions are drained.
+--- Every application INSERT/UPDATE supplies both columns atomically.
+-UPDATE rename_demo SET username = 'dual', display_name = 'dual' WHERE id = 2;
+-UPDATE rename_demo SET display_name = username
+-WHERE id > 0 AND id <= 10000 AND display_name IS DISTINCT FROM username;
+-DO $$
+-DECLARE
+-    changed_rows integer;
+-BEGIN
+-    IF EXISTS (SELECT 1 FROM rename_demo WHERE display_name IS DISTINCT FROM username) THEN
+-        RAISE EXCEPTION 'Expected all values to match after reconciliation';
+-    END IF;
+-    -- Rerunning a completed batch is a no-op.
+-    UPDATE rename_demo SET display_name = username
+-    WHERE id > 0 AND id <= 10000 AND display_name IS DISTINCT FROM username;
+-    GET DIAGNOSTICS changed_rows = ROW_COUNT;
+-    IF changed_rows <> 0 THEN
+-        RAISE EXCEPTION 'Expected idempotent backfill';
+-    END IF;
+-    RAISE NOTICE 'PASS: reconciliation repairs stale values and reruns update zero rows';
+-END $$;
+-
+--- A later atomic dual write preserves parity after a completed backfill.
+-UPDATE rename_demo SET username = 'latest', display_name = 'latest' WHERE id = 1;
+--- NULL is a legitimate value in this fixture, not a progress marker.
+-UPDATE rename_demo SET username = NULL, display_name = NULL WHERE id = 2;
+-DO $$
+-DECLARE
+-    changed_rows integer;
+-BEGIN
+-    UPDATE rename_demo SET display_name = username
+-    WHERE id > 0 AND id <= 10000 AND display_name IS DISTINCT FROM username;
+-    GET DIAGNOSTICS changed_rows = ROW_COUNT;
+-    IF changed_rows <> 0 OR EXISTS (
+-        SELECT 1 FROM rename_demo WHERE display_name IS DISTINCT FROM username
+-    ) THEN
+-        RAISE EXCEPTION 'Expected later dual writes and NULL pairs to remain consistent';
+-    END IF;
+-    IF NOT EXISTS (SELECT 1 FROM rename_demo WHERE id = 1 AND display_name = 'latest') THEN
+-        RAISE EXCEPTION 'Backfill lost the newer application value';
+-    END IF;
+-    RAISE NOTICE 'PASS: later dual writes, including NULL, survive backfill retries';
+-END $$;
+-ROLLBACK;

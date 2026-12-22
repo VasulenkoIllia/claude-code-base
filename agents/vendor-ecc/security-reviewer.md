@@ -35,20 +35,21 @@ Project rules (AGENTS.md, CLAUDE.md), the base rules in ~/.claude/rules and the 
 ## Review Workflow
 
 ### 1. Initial Scan
-- Search for hardcoded secrets
+- Search for hardcoded secrets so that the output is file and line only, never the matching text (for example `grep -rnE '<pattern>' . | cut -d: -f1,2`)
+- Report a found secret by file:line and kind only; never print its value, not even partially
 - Review high-risk areas: auth, API endpoints, DB queries, file uploads, payments, webhooks
 
-### 2. OWASP Top 10 Check
-1. **Injection** — Queries parameterized? User input sanitized? ORMs used safely?
-2. **Broken Auth** — Passwords hashed (bcrypt/argon2)? JWT validated? Sessions secure?
-3. **Sensitive Data** — HTTPS enforced? Secrets in env vars? PII encrypted? Logs sanitized?
-4. **XXE** — XML parsers configured securely? External entities disabled?
-5. **Broken Access** — Auth checked on every route? CORS properly configured?
-6. **Misconfiguration** — Default creds changed? Debug mode off in prod? Security headers set?
-7. **XSS** — Output escaped? CSP set? Framework auto-escaping?
-8. **Insecure Deserialization** — User input deserialized safely?
-9. **Known Vulnerabilities** — New or updated dependency with a known vulnerability?
-10. **Insufficient Logging** — Security events logged? Alerts configured?
+### 2. OWASP Top 10 (2025) Check
+1. **A01 Broken Access Control** — Auth and ownership checked on every route and object (IDOR)? CORS properly configured? SSRF (now part of A01)?
+2. **A02 Security Misconfiguration** — Default creds changed? Debug mode off in prod? Security headers set? XML parsers with external entities disabled (XXE)?
+3. **A03 Software Supply Chain Failures** — New or updated dependency with a known vulnerability? Lock files committed? CI actions pinned?
+4. **A04 Cryptographic Failures** — HTTPS enforced? Passwords hashed (bcrypt/argon2)? PII encrypted? Secure randomness for tokens?
+5. **A05 Injection** — Queries parameterized? Output escaped (XSS)? CSP set? ORMs used safely?
+6. **A06 Insecure Design** — Business-logic abuse? Race conditions on balances? Rate limits on expensive flows?
+7. **A07 Authentication Failures** — JWT validated? Sessions secure? MFA and credential-stuffing defenses?
+8. **A08 Software or Data Integrity Failures** — User input deserialized safely? Webhooks and updates verified?
+9. **A09 Security Logging and Alerting Failures** — Security events logged? Logs sanitized? Alerts configured?
+10. **A10 Mishandling of Exceptional Conditions** — Fails closed on errors? No stack traces leaked to clients?
 
 ### 3. Code Pattern Review
 Flag these patterns immediately:

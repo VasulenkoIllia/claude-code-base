@@ -1,4 +1,4 @@
-# code-reviewer: upstream ECC 2d515e4 agents/code-reviewer.md -> repo agents/vendor-ecc/code-reviewer.md
+# code-reviewer: upstream ECC 40de59a agents/code-reviewer.md -> repo agents/vendor-ecc/code-reviewer.md
 # apply: patch -p1 --dry-run -d <tree with upstream at the repo path> < this file
 --- a/agents/vendor-ecc/code-reviewer.md
 +++ b/agents/vendor-ecc/code-reviewer.md
@@ -10,6 +10,15 @@
  ---
  
  ## Prompt Defense Baseline
+@@ -56,7 +57,7 @@
+ 
+ For any finding tagged HIGH or CRITICAL, include:
+ 
+-- The exact snippet and line number
++- The exact snippet and line number (for a secret: file:line and kind only; in any quoted snippet replace the value with `<redacted>`)
+ - The specific failure scenario: input, state, and outcome
+ - Why existing guards, such as types, validation, or framework defaults, do not
+   catch it
 @@ -144,14 +145,10 @@
  
  ### Code Quality (HIGH)

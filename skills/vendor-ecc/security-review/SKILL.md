@@ -45,7 +45,7 @@ if (!apiKey) {
 - [ ] No hardcoded API keys, tokens, or passwords
 - [ ] All secrets in environment variables
 - [ ] `.env.local` in .gitignore
-- [ ] No secrets in git history
+- [ ] No secrets in git history (if one was committed, rotate it: rewriting history alone does not revoke it)
 - [ ] Production secrets in hosting platform (Vercel, Railway)
 
 ### 2. Input Validation
@@ -77,7 +77,7 @@ export async function createUser(input: unknown) {
 
 #### File Upload Validation
 ```typescript
-// The client sets file.type and the file name, so the type comes from the
+// Runs on the server. The client sets file.type and the file name, so the type comes from the
 // content: compare the first bytes with known signatures (or use the
 // sniffing library the repo already has)
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
@@ -106,9 +106,18 @@ async function validateFileUpload(file: File): Promise<string> {
 }
 ```
 
+Magic bytes are only a first filter: a non-image with a valid signature passes.
+Where it matters, decode the whole image and re-encode it with the image library
+the repo already has (apply the EXIF orientation first, keep every frame of an
+animated image, cap the decoded pixel count; this drops metadata and trailing
+bytes) and store the re-encoded bytes. Also enforce the size limit at the
+proxy/framework body limit, so oversized uploads are rejected before they are
+buffered, and store uploads outside the web root (or serve them from a separate
+domain).
+
 #### Verification Steps
 - [ ] All user inputs validated with schemas
-- [ ] File uploads restricted by size and by type detected from the content (not `file.type` or the extension)
+- [ ] File uploads restricted on the server by size and by type detected from the content (not `file.type` or the extension)
 - [ ] Uploaded files served with the detected type and `X-Content-Type-Options: nosniff`
 - [ ] No direct use of user input in queries
 - [ ] Whitelist validation (not blacklist)
@@ -153,7 +162,7 @@ localStorage.setItem('token', token)
 
 // PASS: CORRECT: httpOnly cookies (SameSite per cookie, see CSRF Protection)
 res.setHeader('Set-Cookie',
-  `token=${token}; HttpOnly; Secure; SameSite=Lax; Max-Age=3600`)
+  `token=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=3600`)
 ```
 
 #### Authorization Checks
@@ -164,9 +173,9 @@ export async function deleteUser(userId: string, requesterId: string) {
     where: { id: requesterId }
   })
 
-  if (requester.role !== 'admin') {
+  if (!requester || requester.role !== 'admin') {
     return NextResponse.json(
-      { error: 'Unauthorized' },
+      { error: 'Forbidden' },
       { status: 403 }
     )
   }
@@ -236,12 +245,15 @@ const securityHeaders = [
 
 #### CSRF Tokens
 ```typescript
-import { csrf } from '@/lib/csrf'
+import { csrf } from '@/lib/csrf'           // your app's module (illustrative), not an npm package
+import { getSession } from '@/lib/session'  // your app's server-side session lookup
 
 export async function POST(request: Request) {
+  const session = await getSession(request)
   const token = request.headers.get('X-CSRF-Token')
 
-  if (!csrf.verify(token)) {
+  // Check the token against the one bound to this session, not only its format
+  if (!session || !csrf.verify(token, session.id)) {
     return NextResponse.json(
       { error: 'Invalid CSRF token' },
       { status: 403 }
@@ -256,17 +268,25 @@ export async function POST(request: Request) {
 ```typescript
 // Session cookie that must survive external links and OAuth or payment redirects: Lax
 res.setHeader('Set-Cookie',
-  `session=${sessionId}; HttpOnly; Secure; SameSite=Lax`)
+  `session=${sessionId}; HttpOnly; Secure; SameSite=Lax; Path=/`)
 
 // Cookie never needed after a cross-site navigation (e.g. an admin session): Strict
 res.setHeader('Set-Cookie',
-  `admin_session=${adminSessionId}; HttpOnly; Secure; SameSite=Strict`)
+  `admin_session=${adminSessionId}; HttpOnly; Secure; SameSite=Strict; Path=/`)
 ```
 
+SameSite is defense in depth, not a replacement for a CSRF defense: a sibling
+subdomain is same-site, so neither `Lax` nor `Strict` stops its requests
+(`SameSite=None` also requires `Secure`). Whatever the SameSite value,
+cookie-authenticated state-changing requests need one of the defenses listed in
+the first item of the Verification Steps below. Login and other
+session-establishing endpoints have no session yet: protect them too (Origin or
+Fetch Metadata check, or a pre-session token).
+
 #### Verification Steps
-- [ ] CSRF tokens on state-changing operations
+- [ ] CSRF protection on state-changing operations (synchronizer token, signed double-submit cookie bound to the session, or Fetch Metadata checks accepting only `Sec-Fetch-Site: same-origin`/`none`, `same-site` only if sibling subdomains are trusted, with a fallback that compares `Origin` (or `Referer`) with the app's own origin and rejects the request when neither is present; an endpoint that must accept cross-site requests cannot use this check and needs a session-bound token)
 - [ ] SameSite set per cookie: Lax for session cookies that must survive external links and OAuth or payment redirects, Strict elsewhere
-- [ ] Double-submit cookie pattern implemented
+- [ ] No state changes on `GET` requests
 
 ### 7. Sensitive Data Exposure
 
@@ -329,6 +349,7 @@ test('requires admin role', async () => {
 test('rejects invalid input', async () => {
   const response = await fetch('/api/users', {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: 'not-an-email' })
   })
   expect(response.status).toBe(400)
@@ -352,7 +373,7 @@ Before ANY production deployment:
 - [ ] **Error Handling**: No sensitive data in errors
 - [ ] **Logging**: No sensitive data logged
 - [ ] **CORS**: Properly configured
-- [ ] **File Uploads**: Validated (size, type by content)
+- [ ] **File Uploads**: Validated on the server (size, type by content)
 
 ## Resources
 

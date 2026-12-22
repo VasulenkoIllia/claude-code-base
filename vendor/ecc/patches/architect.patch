@@ -1,4 +1,4 @@
-# architect: upstream ECC 2d515e4 agents/architect.md -> repo agents/vendor-ecc/architect.md
+# architect: upstream ECC 40de59a agents/architect.md -> repo agents/vendor-ecc/architect.md
 # apply: patch -p1 --dry-run -d <tree with upstream at the repo path> < this file
 --- a/agents/vendor-ecc/architect.md
 +++ b/agents/vendor-ecc/architect.md

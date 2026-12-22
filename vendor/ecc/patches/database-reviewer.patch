@@ -1,4 +1,4 @@
-# database-reviewer: upstream ECC 2d515e4 agents/database-reviewer.md -> repo agents/vendor-ecc/database-reviewer.md
+# database-reviewer: upstream ECC 40de59a agents/database-reviewer.md -> repo agents/vendor-ecc/database-reviewer.md
 # apply: patch -p1 --dry-run -d <tree with upstream at the repo path> < this file
 --- a/agents/vendor-ecc/database-reviewer.md
 +++ b/agents/vendor-ecc/database-reviewer.md

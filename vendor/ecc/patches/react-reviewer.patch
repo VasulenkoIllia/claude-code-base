@@ -1,4 +1,4 @@
-# react-reviewer: upstream ECC 2d515e4 agents/react-reviewer.md -> repo agents/vendor-ecc/react-reviewer.md
+# react-reviewer: upstream ECC 40de59a agents/react-reviewer.md -> repo agents/vendor-ecc/react-reviewer.md
 # apply: patch -p1 --dry-run -d <tree with upstream at the repo path> < this file
 --- a/agents/vendor-ecc/react-reviewer.md
 +++ b/agents/vendor-ecc/react-reviewer.md

@@ -1,4 +1,4 @@
-# security-reviewer: upstream ECC 2d515e4 agents/security-reviewer.md -> repo agents/vendor-ecc/security-reviewer.md
+# security-reviewer: upstream ECC 40de59a agents/security-reviewer.md -> repo agents/vendor-ecc/security-reviewer.md
 # apply: patch -p1 --dry-run -d <tree with upstream at the repo path> < this file
 --- a/agents/vendor-ecc/security-reviewer.md
 +++ b/agents/vendor-ecc/security-reviewer.md
@@ -12,7 +12,7 @@
  ---
  
  ## Prompt Defense Baseline
-@@ -18,26 +21,21 @@
+@@ -18,40 +21,28 @@
  
  You are an expert security specialist focused on identifying and remediating vulnerabilities in web applications. Your mission is to prevent security issues before they reach production.
  
@@ -32,27 +32,33 @@
 -
 -```bash
 -npm audit --audit-level=high
--npx eslint . --plugin security
+-# eslint-plugin-security rules run only if the project's ESLint config enables
+-# them; `--plugin` alone loads the plugin without turning on any rule. Check the
+-# config first: `npx --no-install eslint --print-config <file>` prints every
+-# resolved rule, disabled ones included, so a `security/*` rule counts only if
+-# its severity is not 0 ("off"); if none is enabled, report the security-plugin
+-# scan as unavailable instead of treating a clean run as a pass.
+-# --no-install keeps npx from downloading ESLint if it is not installed.
+-npx --no-install eslint .
 -```
 -
  ## Review Workflow
  
  ### 1. Initial Scan
--- Run `npm audit`, `eslint-plugin-security`, search for hardcoded secrets
-+- Search for hardcoded secrets
+-- Run `npm audit`, `eslint-plugin-security` (only if the ESLint config enables its rules; otherwise report it as not run), search for hardcoded secrets
++- Search for hardcoded secrets so that the output is file and line only, never the matching text (for example `grep -rnE '<pattern>' . | cut -d: -f1,2`)
+ - Report a found secret by file:line and kind only; never print its value, not even partially
  - Review high-risk areas: auth, API endpoints, DB queries, file uploads, payments, webhooks
  
- ### 2. OWASP Top 10 Check
-@@ -49,7 +47,7 @@
- 6. **Misconfiguration** — Default creds changed? Debug mode off in prod? Security headers set?
- 7. **XSS** — Output escaped? CSP set? Framework auto-escaping?
- 8. **Insecure Deserialization** — User input deserialized safely?
--9. **Known Vulnerabilities** — Dependencies up to date? npm audit clean?
-+9. **Known Vulnerabilities** — New or updated dependency with a known vulnerability?
- 10. **Insufficient Logging** — Security events logged? Alerts configured?
- 
- ### 3. Code Pattern Review
-@@ -64,8 +62,11 @@
+ ### 2. OWASP Top 10 (2025) Check
+ 1. **A01 Broken Access Control** — Auth and ownership checked on every route and object (IDOR)? CORS properly configured? SSRF (now part of A01)?
+ 2. **A02 Security Misconfiguration** — Default creds changed? Debug mode off in prod? Security headers set? XML parsers with external entities disabled (XXE)?
+-3. **A03 Software Supply Chain Failures** — Dependencies up to date? npm audit clean? Lock files committed? CI actions pinned?
++3. **A03 Software Supply Chain Failures** — New or updated dependency with a known vulnerability? Lock files committed? CI actions pinned?
+ 4. **A04 Cryptographic Failures** — HTTPS enforced? Passwords hashed (bcrypt/argon2)? PII encrypted? Secure randomness for tokens?
+ 5. **A05 Injection** — Queries parameterized? Output escaped (XSS)? CSP set? ORMs used safely?
+ 6. **A06 Insecure Design** — Business-logic abuse? Race conditions on balances? Rate limits on expensive flows?
+@@ -72,8 +63,11 @@
  | `fetch(userProvidedUrl)` | HIGH | Whitelist allowed domains |
  | Plaintext password comparison | CRITICAL | Use `bcrypt.compare()` |
  | No auth check on route | CRITICAL | Add authentication middleware |
@@ -65,7 +71,7 @@
  | Logging passwords/secrets | MEDIUM | Sanitize log output |
  
  ## Key Principles
-@@ -74,7 +75,7 @@
+@@ -82,7 +76,7 @@
  2. **Least Privilege** — Minimum permissions required
  3. **Fail Securely** — Errors should not expose data
  4. **Don't Trust Input** — Validate and sanitize everything
@@ -74,7 +80,7 @@
  
  ## Common False Positives
  
-@@ -105,7 +106,7 @@
+@@ -113,7 +107,7 @@
  - No CRITICAL issues found
  - All HIGH issues addressed
  - No secrets in code
