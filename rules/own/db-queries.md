@@ -9,7 +9,7 @@ paths:
 ---
 The project takes precedence. New and changed code only: don't rewrite or audit existing code, name a noticed violation in one line.
 - New query: an index for the filter, join and sort; `select` instead of a deep `include`. Only for tables with hundreds of thousands of rows: keyset instead of `OFFSET`, no exact `count()`; don't change an existing pagination contract.
-- N+1: the number of SQL queries per list doesn't grow with page size (25 and 100).
+- No unbounded list query (`LIMIT`); N+1: as many queries for a page of 100 as for 25.
 - Slow query: first `EXPLAIN (ANALYZE, BUFFERS)` on real data volume, then the schema. Don't go to prod yourself: give me a command block. `EXPLAIN ANALYZE` executes the query: DML only inside `BEGIN … ROLLBACK`.
 - No HTTP or email inside a transaction; an event to a queue from a transaction only as an outbox row in the same DB.
 - Raw SQL only parameterized, no `$queryRawUnsafe` with external data.
