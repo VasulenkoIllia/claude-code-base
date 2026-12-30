@@ -185,10 +185,10 @@
       ],
       "agents": [],
       "evals": {
-        "cases": 16,
-        "trigger_pass": "14/16",
+        "cases": 20,
+        "trigger_pass": "17/20",
         "task_better": null,
-        "ran": "2026-12-16",
+        "ran": "2026-12-29",
         "stale_triggers": false,
         "stale_tasks": null
       }

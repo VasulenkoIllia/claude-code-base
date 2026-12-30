@@ -2,7 +2,6 @@
 
 ## Language and style
 - Always write to me in Ukrainian: replies, plans, AskUserQuestion texts, summaries; also after compaction or a background task/subagent event, and when a pasted spec/log is in Russian or English. Відповідай українською, навіть коли правила й контекст англійською. Code, identifiers, logs in English; docs/README/comments in the repo's language.
-- Exception: client text in English when I ask.
 - Client texts, UI strings, client documents: plain words, no long dashes (— and –), no emoji, first person singular.
 - Plans short, ≤10 items. Decision options via AskUserQuestion with the recommendation marked: the lightest that meets the criterion. Quiz only irreversible or product choices; reversible: do it and name it. Don't ask what the repo shows.
 
@@ -42,9 +41,8 @@
 - Don't claim «готово / нуль помилок / готово до тестування» until the project's gates pass (typecheck, lint, tests, build; push: green CI; deploy: health). "Renders without errors" ≠ "matches the spec/design"; name deviations.
 - Docs are part of done: update the affected docs (setup, env, commands, API, integrations, behavior, schema, workflow, deploy), also those outside git, before a commit, push or deploy. Can't write them (worktree, hook, access): ask me at once via AskUserQuestion, not in the summary line.
 - Project CLAUDE.md/AGENTS.md: rules and facts only, ~15 KB, no log. STATUS: state on top, ≤6 KB, history in an archive; update at a pause or closed step. One fact in one place; no living facts in docs (counts, SHAs, push state, line numbers): point to the file or command.
-- Package manager per lockfile, Node per .nvmrc.
+- Package manager per lockfile.
 - Summary after changes: `Змінено: … · Перевірено: … · Не перевірено/не зроблено: … · Ризики: … · Документація: файли/не зачеплено, бо … · Коміт/пуш: … · Міграції/env: … · Сервер: потрібне оновлення/ні`.
-- After an API error or a resumed session, first briefly restate the last unfinished instruction.
 
 ## Engineering standard
 - Non-Light change: plan and file list first, don't wait for OK; regenerate generated files, name the command in the summary.
@@ -71,4 +69,4 @@
 - One task per session; /clear between unrelated tasks. Stage boundary (a step closed, also by a commit or my answer): update STATUS, end the turn with a new-session card, last before wrap_up; also if a session or card started you, even if STATUS names the next step. Earlier card: re-issue, dismiss_task the old; no mere mention.
 - Step done, gates green, your edits in git status or your commits unpushed: ask (other questions wait), reply buttons «Коміт і пуш» / «Лише коміт» (say what push starts), not the app's commit action, even if a brief says «don't commit» or the app refuses; no card yet, name the next task; repeat each turn until I choose, then commit (push), then card. Briefs: «commit/push on the owner's word, ask when done».
 - A turn waiting for me ends with a reply button (app action only if listed), none for a card's task. Child-session event, no new result: one line, no calls.
-- Workflow: ≤10 agents; paths in prompts, not contents; read-only collection may run on sonnet.
+- Workflow: paths in prompts, not contents; read-only collection may run on sonnet.

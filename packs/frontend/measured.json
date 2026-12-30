@@ -2,7 +2,7 @@
   "schema": 1,
   "always_on_tokens": 616,
   "desc_hash": "6acd26e820d0e368e65024f23adad3dfb5986d0b108147066151c56bb8399864",
-  "evals": {"ran": "2026-12-16", "trigger_pass": "14/16"},
+  "evals": {"ran": "2026-12-29", "trigger_pass": "17/20"},
   "history": [
     {
       "date": "2026-11-22",
@@ -33,6 +33,14 @@
       "always_on_tokens": 616,
       "evals": {"cases": 16, "runs_per_case": 3, "ablation": "none", "trigger_pass": "14/16", "runs_passed": "42/48", "cost_usd": 4.8},
       "note": "Trigger cases after the skills apple-design and mobile-native joined the pack (1528 characters of descriptions in 4 skills), on the owner's word of 2026-12-16 (16 x 3, ceiling 7 USD): `claude plugin eval packs/frontend --runs 3 --ablation none --no-publish --trust-plugin --max-cost-usd 7 --model claude-fable-5-2`. The eight older cases ran again to see whether the new descriptions take their requests. All 36 runs that must fire did; the near requests of apple-design and frontend-design stayed silent 6 of 6. Failed: mobile-native-not and motion-not, 3 of 3 each: both are Expo requests in a home with no mobile-expo pack, where the model loads the web skill although the description says not for React Native (known since 2026-11-22 for motion); the bodies of both skills name React Native as out of scope. No further attempt. Before it: a price probe (apple-design-en, 1 run, 0.09 USD). The six cases of the new skills that must fire have `max_turns: 1` (the skill has to be called in the first turn; `make_evals.py --check` names them `review`). Always-on from `plugin details` with the CLI signed in: about 616 tokens; signed out the same command gives a rougher 395. Not measured: opus, task cases (body_hash is not recorded), a request that fits two skills of the pack at once."
+    },
+    {
+      "date": "2026-12-29",
+      "cli": "2.1.307",
+      "model": "claude-opus-5-6",
+      "always_on_tokens": 616,
+      "evals": {"cases": 20, "runs_per_case": 3, "ablation": "none", "trigger_pass": "17/20", "runs_passed": "51/60", "cost_usd": 4.92},
+      "note": "Trigger cases on claude-opus-5-6, the model of live work, on the owner's word of 2026-12-29 after the review of day 30 (20 x 3, ceiling 9 USD): `claude plugin eval packs/frontend --runs 3 --ablation none --no-publish --trust-plugin --max-cost-usd 9 --model claude-opus-5-6`. The descriptions are those of desc_hash above, unchanged since 2026-12-16. Four cases are new, written in the shape of real session briefs (Background, Task, limits, done-when in several paragraphs; an invented subject, no skill named): mobile-native-brief (code of phone screens to an approved mockup), frontend-design-brief-proto (a prototype of screens in the product's own style) and frontend-design-brief-admin (a minimal admin, the brief names no mockup) must fire in the first turn (`max_turns: 1`); frontend-design-brief-not (code of a desktop admin section to an approved mockup, 4 turns) must stay silent. The 16 older cases: 15 of 16. All 36 runs that must fire did; apple-design-not, frontend-design-not and motion-not stayed silent 9 of 9 (motion-not failed 3 of 3 on claude-fable-5-2); mobile-native-not failed 3 of 3 again (an Expo request in a home with no mobile-expo pack). The new cases: mobile-native-brief fired 3 of 3; frontend-design-brief-not stayed silent 3 of 3; frontend-design-brief-proto 0 of 3: in every run the first turn called the neighbour skill frontend:apple-design (the brief describes the style as a large title and grouped cards), not frontend-design; frontend-design-brief-admin 0 of 3: the only turn went to Glob and Grep with no skill call, and what a later turn would do is not measured. The run goes in an empty home: the line of the global rules about matching each step against the skills list (v2026.12.9) is not there, so this measures the descriptions alone. Before it: two price probes (apple-design-en, 1 run, 0.09 USD; motion-en, 1 run, 0.15 USD). The price is the estimate of the CLI, which does not know this model id (`unrecognized_model` in stderr). Not measured: task cases (body_hash is not recorded), the same cases in a live home with that rule, more than one turn for the two failed brief cases."
     }
   ]
 }
