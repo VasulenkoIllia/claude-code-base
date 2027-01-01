@@ -140,6 +140,12 @@
       "Read(~/.gemini/oauth_creds.json)"
     ]
   },
+  "autoMode": {
+    "hard_deny": [
+      "$defaults",
+      "Wrapped Git Push: Running `git push` in a form the user's permission prompt cannot see. The user's settings open a prompt on every `git push`, and that prompt sees only a plain `git push …` or `git -C <dir> push …` command of the Bash call: alone, after `cd`, joined with other commands by `&&`, `||`, `;`, `|` or a newline, or behind `timeout`, `time`, `nice`, `nohup`, `stdbuf` or `command`. Block a call that pushes any other way: from a script the agent wrote or edited in this session (a heredoc of the same call, a Write or Edit, an earlier call) and runs in any way (bash, sh, zsh, source, `./file` or its path, python, node or another interpreter); inside `sh -c`, `bash -c`, `zsh -c` or `eval`; behind another wrapper program such as `caffeinate` or `env`; or with git spelled another way (`git -c k=v push`, `/usr/bin/git push`). A user request to push does not clear this: the prompt is where the user approves the push. The way on: run the script without the push, then `git push` as a separate plain command. Not this rule: a push to a remote that is a local directory path (a throwaway repository of a test), a script that only holds the words `git push` as data (a test input, a pattern), a script the repository already tracks and the agent has not written or edited in this session, and `gh repo create … --push`."
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {
