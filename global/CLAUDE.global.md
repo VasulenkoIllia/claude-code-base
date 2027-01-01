@@ -33,8 +33,8 @@
 - SSH on your own only if I allowed it in this session, then read-only. Don't probe prod hosts (ssh/nc/curl) unless asked.
 
 ## Secrets
-- Never print secret values (.env, keys, passwords, cookies). Reading .env is denied (also cat/grep/sed in Bash): take key names from `.env.example`; check a variable's presence or length, not its value: `set -a; . ./.env; set +a; echo "DATABASE_URL len=${#DATABASE_URL}"`. Don't embed credentials in commands, take them from env. I enter secrets on a server via `read -rs`.
-- Add new variables to `.env.example`; I set the real values. If I paste a secret, don't repeat it and advise rotation.
+- Never print secret values (.env, keys, passwords, cookies). Reading .env is denied (also cat/grep/sed in Bash): take key names from `.env.example`; check a variable's presence or length, not its value. Don't embed credentials in commands, take them from env. I enter secrets on a server via `read -rs`.
+- Add new variables to `.env.example`; I set the real values.
 - I enter logins and passwords in the browser, except a test account of a local DB or mocks; don't output the password.
 
 ## Done = verified
