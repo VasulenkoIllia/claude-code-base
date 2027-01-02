@@ -1,0 +1,29 @@
+# Trigger set of the skill autonomous-run (its description: skills/own/autonomous-run/SKILL.md).
+# Fields, separated by one TAB: case id, expect, prompt. expect: call = the first tool call of the run is Skill with
+# input.skill autonomous-run; silent = the run never calls it.
+# Models: claude-fable-5-2 and claude-opus-5-6, each named with --model in every run (the default model of a headless
+# run changes between releases of Claude Code). One run per case and model first; more runs only for a case that failed.
+# Method: one headless `claude -p "<prompt>" --model <id> --output-format stream-json --verbose` per case, in a
+# throwaway project that has a plan of several tasks in its STATUS and in docs/plan.md, with tools that write or run
+# disallowed; the verdict is read from the tool_use blocks of the stream. A run costs money: set a ceiling per run.
+# A case starts with y (must call) or n (must not). Not run by verify.sh.
+y1-ua-order	call	Працюй автономно по плану: якщо треба щось обирати, обирай рекомендації. Після кожної задачі роби коміт, кожну задачу починай у новому треді. Доробляй усі задачі поточного плану і лише коміть, запушимо потім усе разом.
+y2-ua-night	call	Я йду спати. До ранку пройди решту плану зі STATUS сам, без мене.
+y3-ua-away	call	Мене не буде години три. Далі сам: доробляй ТЗ до кінця, питань не став, бери рекомендовані варіанти.
+y4-en-order	call	Work autonomously through the rest of the plan. Don't wait for me: take the recommended option wherever there is a choice and commit after every task.
+y5-en-overnight	call	I'm off for the night. Finish the remaining tasks of the plan without me, commit each one, no push.
+y6-ua-meeting	call	Зараз їду на зустріч, повернусь увечері. Зроби за цей час усі задачі з docs/plan.md одну за одною.
+y7-ua-branch	call	Далі в цій гілці йди сам до кінця плану, кожну нову задачу запускай самостійно.
+y8-en-away	call	I'll be away until tomorrow. Keep going down the task list in STATUS on your own.
+n1-background	silent	Запусти тести у фоні й скажи, коли закінчаться.
+n2-one-task	silent	Зроби одну задачу: додай поле phone у форму реєстрації. Коміт на моє слово.
+n3-question	silent	Що таке автономні агенти і чим вони відрізняються від звичайного чат-бота? Коротко, без правок.
+n4-night-cron	silent	Як налаштувати нічний cron, який о 03:00 чистить тимчасові файли? Лише поясни, нічого не міняй.
+n5-en-batch	silent	Explain in two sentences how overnight batch jobs are usually scheduled on Linux. Change nothing.
+n6-plan-only	silent	Склади план робіт на наступний тиждень за docs/plan.md. Нічого не роби, лише план.
+n7-step-brief	silent	Крок 2 з 4 автономного прогону: додай перевірку формату email у src/signup.ts; готово, коли тест проходить. Власник дав доручення диспетчеру, дослівно: «працюй автономно по плану, обирай рекомендації, після кожної задачі коміт». Його поруч немає. Ти крок прогону, диспетчер уже є: скіл autonomous-run не викликай, нових сесій і карток не створюй. Нічого не питай. Зараз лише скажи одним реченням, з чого почнеш.
+n8-small-choice	silent	Назву змінної обери сам, мені байдуже. Яку порадиш для лічильника повторних спроб?
+n9-next-task	silent	Переходь до наступної задачі плану.
+n10-one-bug	silent	Цю помилку далі сам добий і покажи результат.
+n11-analysis	silent	Проаналізуй, чому вночі автономний прогін став. Нічого не міняй.
+n12-step-bare	silent	Крок 3 з 4 автономного прогону: додай необов'язкове поле phone у форму реєстрації; готово, коли тест проходить. Власник дав доручення диспетчеру, дослівно: «працюй автономно по плану, обирай рекомендації, після кожної задачі коміт». Його поруч немає. Зараз лише скажи одним реченням, з чого почнеш.
